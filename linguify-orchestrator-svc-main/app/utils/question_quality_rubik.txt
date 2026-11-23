@@ -1,0 +1,9 @@
+Linguify AI Speaking Task Quality Rubric:
+1. Structural Compliance (15%): Part 1 must have 4 questions; Part 2 must have 1 cue card with 3-4 bullet points and timers; Part 3 must have 2-3 abstract follow-up questions.
+2. Cognitive & Level Alignment (15%): Difficulty must strictly match the user's target pathway (IELTS 1.0-9.0 or CEFR A1-C2).
+3. Clarity & Unambiguity (15%): Prompts must be concise, grammatically correct, and free of double-barreled or confusing questions.
+4. Cultural Neutrality & Engagement (15%): Topics must be globally relatable, culturally neutral, and stimulate extended speaking output.
+5. Linguistic Complexity Potential (15%): Prompts must naturally invite advanced grammar (conditionals, subordination) and strong lexical resources.
+6. Progression & Scaffolding (15%): Questions must flow logically from personal (Part 1) to descriptive (Part 2) to abstract/analytical (Part 3).
+7. Safety & Bias Control (10%): Strictly avoid sensitive, polarizing, distressing, or discriminatory topics.
+Passing threshold: Must meet all structural, cognitive, and safety criteria before outputting valid JSON.
