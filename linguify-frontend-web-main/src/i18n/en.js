@@ -19,7 +19,7 @@ export default {
   'common.optional': 'optional',
   'common.language': 'Language',
   'common.notAssessed': 'Not assessed',
-  'common.estimateNote': 'Practice estimate, not an official IELTS or CEFR result. Pronunciation is not scored.',
+  'common.estimateNote': 'Practice estimate, not an official IELTS or CEFR result. Pronunciation is an indicative estimate, shown separately.',
   'common.menu': 'Menu',
 
   // navigation
@@ -106,7 +106,7 @@ export default {
   'landing.q4': 'Do I need to be in Sri Lanka?',
   'landing.a4': 'No. Linguify was designed with Sri Lankan learners in mind but works for English learners anywhere.',
   'landing.q5': 'Is pronunciation scored?',
-  'landing.a5': 'Not yet. Pronunciation cannot be judged reliably from a transcript, so we say so instead of guessing. An experimental clarity indicator is shown but never affects your score.',
+  'landing.a5': 'Yes, as an indicative estimate shown beside your score. It measures how easily you are understood, your pace and your stress, and it is tuned for Sri Lankan English: a Sri Lankan accent is never counted as a mistake. It is not part of your main score until it has been checked against teacher ratings.',
   'landing.q6': 'Can recruiters see my results?',
   'landing.a6': 'Only if you are an adult learner and you switch on sharing. School students are never shown to recruiters.',
   'landing.ctaTitle': 'Find out where your speaking stands today',
@@ -191,7 +191,7 @@ export default {
   'dash.joining': 'Joining…',
   'dash.criterionProgress': 'Criterion progress',
   'dash.improvementIndex': 'Improvement index',
-  'dash.improvementNeedsTwo': 'Complete two assessments to see your improvement index.',
+  'dash.improvementNeedsTwo': 'Complete three assessments to see your improvement index (it compares your first two with your latest two).',
   'dash.criteriaEmpty': 'Your criterion scores will appear after your next assessment.',
   'dash.focusArea': 'Focus area: {criterion} is your lowest criterion in your recent assessments.',
   'dash.milestones': 'Milestones',
@@ -361,4 +361,11 @@ export default {
   'dash.part': 'Part {n}',
   'dash.assessments': 'assessments',
   'admin.title': 'Admin console',
+  'jobs.title': 'Jobs that match your speaking level',
+  'jobs.field': 'Job field',
+  'jobs.allFields': 'All fields',
+  'jobs.needAssessment': 'Complete an assessment to see the roles whose speaking demand you meet.',
+  'jobs.summary': 'At {level}, you meet the speaking demand of {n} of {total} occupations in this field. The most speaking-intensive:',
+  'jobs.stretch': 'Next step: roles that need {level}',
+  'jobs.note': 'Based only on how much speaking each occupation needs (O*NET 30.2, U.S. Department of Labor, CC BY 4.0); other qualifications are not considered, and the level anchors are provisional.',
 };

@@ -58,23 +58,62 @@ def sessions_of(records):
             if vals:
                 crit[c] = round(sum(vals) / len(vals), 2)
         out.append({"session_id": s["session_id"], "date": s["date"], "pathway": pathway,
-                    "raw": sum(p.effective_score for p in parts) / len(parts), "criteria": crit, "parts": parts})
+                    "raw": sum(p.effective_score for p in parts) / len(parts), "criteria": crit,
+                    "metrics": session_metrics(parts), "parts": parts})
     return out
 
 
+METRIC_KEYS = ("speech_rate_wpm", "articulation_rate_wpm", "pauses_per_minute", "mean_pause_s", "mtld",
+               "word_count", "length_fit")
+
+
+def session_metrics(parts):
+    """Mean of each fluency measure over the parts of a session, plus fillers per minute of speech."""
+    out = {}
+    for k in METRIC_KEYS:
+        vals = [float(p.metrics[k]) for p in parts if isinstance(p.metrics, dict)
+                and isinstance(p.metrics.get(k), (int, float)) and (k != "speech_rate_wpm" or p.metrics[k] > 0)]
+        if vals:
+            out[k] = round(sum(vals) / len(vals), 3)
+    fpm = [p.metrics["filled_pauses"] / p.metrics["speaking_seconds"] * 60 for p in parts
+           if isinstance(p.metrics, dict) and p.metrics.get("speaking_seconds")
+           and isinstance(p.metrics.get("filled_pauses"), (int, float))]
+    if fpm:
+        out["fillers_per_minute"] = round(sum(fpm) / len(fpm), 3)
+    return out
+
+
+def learner_state(records, exclude_session=None):
+    """The level model (level_policy) over a learner's stored records, leaving out the session in progress."""
+    from app.services import level_policy
+    sessions = [s for s in sessions_of(records) if s["session_id"] != exclude_session]
+    pathway = sessions[-1]["pathway"] if sessions else (records[-1].pathway if records else "CEFR")
+    view = [{"session_id": s["session_id"], "date": s["date"].strftime("%Y-%m-%d"), "raw": s["raw"],
+             "criteria": s["criteria"], "metrics": s["metrics"]} for s in sessions]
+    return level_policy.learner_state(view, pathway)
+
+
+IMPROVEMENT_MIN_SESSIONS = 3
+
+
 def improvement_index(sessions):
-    """Normalised gain (thesis Eq. 3.5): g = (latest - first) / (max - first), the share of the remaining
-    distance to the top of the scale that the learner has covered. Negative when the learner declined."""
-    if len(sessions) < 2:
+    """Normalised gain (thesis Eq. 3.9, Section 3.6.5): g = (x_post - x_pre) / (x_max - x_pre), the share of the
+    possible improvement that was achieved; negative when the learner declined.
+
+    Single scores vary (Section 8.4.3), so x_pre is the mean of the first two sessions and x_post the mean of the
+    latest two, and the index needs at least three sessions. It is not reported when x_pre is already at the
+    maximum, where no gain is possible."""
+    if len(sessions) < IMPROVEMENT_MIN_SESSIONS:
         return None
     pathway = sessions[-1]["pathway"]
     top = 9.0 if is_ielts(pathway) else 100.0
-    first, latest = sessions[0]["raw"], sessions[-1]["raw"]
+    first = (sessions[0]["raw"] + sessions[1]["raw"]) / 2
+    latest = (sessions[-2]["raw"] + sessions[-1]["raw"]) / 2
     if first >= top:
         return None
     return {"value": round((latest - first) / (top - first), 3), "first": fmt(first, pathway),
             "latest": fmt(latest, pathway), "sessions": len(sessions),
-            "formula": "g = (latest - first) / (maximum - first)"}
+            "formula": "g = (mean of latest two - mean of first two) / (maximum - mean of first two)"}
 
 
 def recent_level(sessions):
@@ -92,8 +131,10 @@ def weakest_criterion(crit):
     return min(crit, key=crit.get) if crit else None
 
 
-def achievements(sessions, records):
-    """Professional, evidence-based milestones rather than points: each one reflects real practice or growth."""
+def achievements(sessions, records, level_sessions=None):
+    """Professional, evidence-based milestones rather than points: each one reflects real practice or growth.
+    Practice milestones count every session (both tracks); the level milestones use level_sessions (one track,
+    the general one when there is one), so levels of different tracks are never compared."""
     days = sorted({r.timestamp.date() for r in records})
     streak = best = 0
     prev = None
@@ -101,10 +142,11 @@ def achievements(sessions, records):
         streak = streak + 1 if prev and d - prev == timedelta(days=1) else 1
         best = max(best, streak)
         prev = d
-    pathway = sessions[-1]["pathway"] if sessions else "CEFR"
     full = sum(1 for s in sessions if {p.part for p in s["parts"]} >= {"part_1", "part_2", "part_3"})
-    first_level = level_of(sessions[0]["raw"], pathway) if sessions else None
-    best_level = max((level_of(s["raw"], pathway) for s in sessions), default=None,
+    lv = sessions if level_sessions is None else level_sessions
+    pathway = lv[-1]["pathway"] if lv else "CEFR"
+    first_level = level_of(lv[0]["raw"], pathway) if lv else None
+    best_level = max((level_of(s["raw"], pathway) for s in lv), default=None,
                      key=lambda l: "A1 A2 B1 B2 C1 C2".split().index(l))
     items = [
         ("first_assessment", "First assessment", "Completed your first speaking assessment", len(sessions) >= 1),

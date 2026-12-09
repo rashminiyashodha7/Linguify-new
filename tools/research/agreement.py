@@ -167,3 +167,45 @@ if machines:
     if len(pairs) >= 3:
         bland_altman_svg([p[0] for p in pairs], [p[1] for p in pairs], a.svg, f"Bland-Altman: {main} vs human mean")
         print("chart:", a.svg)
+
+
+# --- Does the review routing pick the right answers? (thesis 3.6.2, human in the loop) ---------------------
+# If flagged answers, or answers whose three scoring runs disagreed, are further from the human raters, then
+# sending them to a teacher is justified by evidence, not by assumption.
+def _auc(pos, neg):
+    """Probability that a random positive outranks a random negative (ties count half)."""
+    if not pos or not neg:
+        return None
+    wins = sum(1.0 if p > n else 0.5 if p == n else 0.0 for p in pos for n in neg)
+    return wins / (len(pos) * len(neg))
+
+
+main = "score_D" if "score_D" in rows[0] else (machines[-1] if machines else None)
+if main and ("flags_D" in rows[0] or "spread_D" in rows[0]):
+    big = 0.5 if a.scale == "ielts" else 10.0  # an error larger than half a band (or 10 points)
+    data = []
+    for r in rows:
+        h, m = human_mean(r), num(r.get(main))
+        if h is None or m is None:
+            continue
+        data.append({"err": abs(m - h), "flagged": bool((r.get("flags_D") or "").strip()),
+                     "spread": num(r.get("spread_D"))})
+    if len(data) >= 4:
+        print(f"\nReview routing ({main}, n={len(data)}):")
+        fl = [d["err"] for d in data if d["flagged"]]
+        un = [d["err"] for d in data if not d["flagged"]]
+        if fl and un:
+            print(f"  mean |error|  flagged {st.mean(fl):.2f} (n={len(fl)})   not flagged {st.mean(un):.2f} "
+                  f"(n={len(un)})   AUC flagged-vs-error {_auc(fl, un):.2f}")
+        else:
+            print(f"  flagged answers: {len(fl)} of {len(data)} (need both groups to compare)")
+        sp = [d for d in data if d["spread"] is not None]
+        if len(sp) >= 4:
+            errs, spreads = [d["err"] for d in sp], [d["spread"] for d in sp]
+            rho = pearson(ranks(spreads), ranks(errs))
+            large = [d["spread"] for d in sp if d["err"] > big]
+            small = [d["spread"] for d in sp if d["err"] <= big]
+            auc = _auc(large, small)
+            print(f"  run spread vs |error|: Spearman rho {rho:.2f}; AUC of spread for |error| > {big}: "
+                  f"{auc:.2f}" if auc is not None else f"  run spread vs |error|: Spearman rho {rho:.2f}")
+        print("  AUC 0.5 = no better than chance; above 0.7 = the routing finds the answers that need a person.")

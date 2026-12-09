@@ -1,0 +1,33 @@
+{
+ "seed": 42,
+ "candidates": 5000,
+ "pairs": 69752,
+ "positive_share": 0.26,
+ "params": {
+  "theta_mean": 3.8,
+  "theta_sd": 0.9,
+  "theta_min": 1.5,
+  "theta_max": 6.4,
+  "criterion_sd": 0.35,
+  "scale_sd": 0.45,
+  "se_overall": 0.35,
+  "se_criterion": 0.45,
+  "se_scale": 0.5,
+  "p_workplace": 0.5,
+  "p_scale_seen": 0.75,
+  "pairs_near": 8,
+  "pairs_random": 6,
+  "split": [
+   0.7,
+   0.15,
+   0.15
+  ]
+ },
+ "catalogue": "sl-roles-2026.12",
+ "role_tiers": 224,
+ "splits": {
+  "train": 3500,
+  "valid": 750,
+  "test": 750
+ }
+}

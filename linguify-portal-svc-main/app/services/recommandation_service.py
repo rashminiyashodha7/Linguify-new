@@ -38,21 +38,11 @@ def candidate_level(pathway, score):
     return LEVELS[idx - 1], round(position, 2)
 
 
-def suitability(pathway, score, required_level="B2", criteria=None):
-    """Transparent suitability score (thesis 3.6.4.2): how far the candidate's recent level is from the level a
-    role requires. 100 = meets or exceeds; each CEFR level below the requirement removes 35 points. The weakest
-    criterion is reported so the recruiter sees what the gap consists of."""
-    if score is None:
-        return None
-    level, position = candidate_level(pathway, score)
-    required = LEVELS.index(required_level) + 1 if required_level in LEVELS else 4
-    gap = round(position - required, 2)
-    value = 100.0 if gap >= 0 else max(0.0, round(100 + 35 * gap, 1))
-    weakest = min(criteria, key=criteria.get) if isinstance(criteria, dict) and criteria else None
-    verdict = "Meets requirement" if gap >= 0 else "Close to requirement" if gap > -1 else "Below requirement"
-    return {"score": value, "verdict": verdict, "candidate_level": level, "required_level": LEVELS[required - 1],
-            "level_gap": gap, "weakest_criterion": weakest,
-            "method": "100 if the candidate's level meets the requirement, minus 35 points per CEFR level below it"}
+def suitability(pathway, score, required_level="B2", criteria=None, required_band=None):
+    """Thesis Eq. 3.8 (band ratio and gap); implemented in onet_service so the recruiter and learner views share
+    one definition."""
+    from app.services.onet_service import suitability as band_suitability
+    return band_suitability(pathway, score, required_level, criteria, required_band)
 
 
 def predict_top_occupations(pathway, overall_score, grade_label):

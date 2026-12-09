@@ -1,65 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { Trophy, Activity, FileSearch, Shield, MessageSquare, CheckCircle2, Lock, Eye, EyeOff } from 'lucide-react';
-import { getPrivacy, setPrivacy } from '../../api/auth';
-import { fetchMyInquiries } from '../../api/portal';
+import { Link } from 'react-router-dom';
+import { Trophy, Shield, MessageSquare, CheckCircle2, Lock, Eye, EyeOff, GraduationCap } from 'lucide-react';
+import { getPrivacy, setPrivacy, setShareSessions } from '../../api/auth';
+import { fetchMyClasses, fetchReviews } from '../../api/portal';
 import { useI18n } from '../../i18n';
 
 export const CRITERIA = ['fluency_coherence', 'lexical_resource', 'grammar'];
 export const fmtScore = (score, pathway) => (score === null || score === undefined ? '—'
   : String(pathway || '').toUpperCase().includes('IELTS') ? Number(score).toFixed(1) : String(score));
-const partNo = (part) => String(part || '').replace('part_', '');
-const COLORS = { fluency_coherence: '#4f46e5', lexical_resource: '#8b5cf6', grammar: '#10b981' };
 
-export function CardTitle({ icon: Icon, color = 'text-brand-600', children, right }) {
+/** Card heading: a small neutral icon, the title and an optional action on the right. (`color` is accepted for
+ *  older callers but no longer tints the icon: one quiet style across every card.) */
+// eslint-disable-next-line no-unused-vars
+export function CardTitle({ icon: Icon, color, children, right, subtitle }) {
   return (
-    <div className="flex items-center justify-between gap-3 mb-5">
-      <div className="flex items-center gap-2.5">
-        <span className={`grid h-9 w-9 place-items-center rounded-xl bg-slate-50 ${color}`}><Icon size={19} /></span>
-        <h2 className="section-title">{children}</h2>
+    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+      <div className="flex min-w-0 items-start gap-2.5">
+        {Icon && <span className="icon-tile bg-slate-50 text-slate-500 ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10"><Icon size={16} /></span>}
+        <div className="min-w-0 pt-1">
+          <h2 className="section-title">{children}</h2>
+          {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
+        </div>
       </div>
       {right}
-    </div>
-  );
-}
-
-// Improvement index (normalised gain) and the criterion trends behind it
-export function CriterionProgress({ data, isIELTS }) {
-  const { t } = useI18n();
-  const gain = data.improvement_index;
-  const rows = (data.history || []).map((s) => ({ date: s.date, ...s.criteria }));
-  const hasData = rows.some((r) => Object.keys(r).length > 1);
-  return (
-    <div className="card card-pad">
-      <CardTitle icon={Activity} right={gain ? (
-        <span className="text-right" title={gain.formula}>
-          <span className="block text-xs text-slate-500">{t('dash.improvementIndex')}</span>
-          <span className={`text-lg font-bold ${gain.value >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-            {gain.value >= 0 ? '+' : ''}{Math.round(gain.value * 100)}%
-          </span>
-          <span className="text-xs text-slate-400"> ({gain.first} → {gain.latest})</span>
-        </span>
-      ) : null}>{t('dash.criterionProgress')}</CardTitle>
-      {hasData ? (
-        <div className="h-60">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={rows} margin={{ left: -20, right: 8 }}>
-              <CartesianGrid stroke="#f1f5f9" vertical={false} />
-              <XAxis dataKey="date" stroke="#94a3b8" fontSize={12} />
-              <YAxis domain={isIELTS ? [0, 9] : [0, 100]} stroke="#94a3b8" fontSize={12} />
-              <Tooltip contentStyle={{ borderRadius: 12, borderColor: '#e2e8f0' }} />
-              <Legend />
-              {CRITERIA.map((k) => (
-                <Line key={k} type="monotone" dataKey={k} name={t(`crit.${k}`)} stroke={COLORS[k]} strokeWidth={2.5} dot={{ r: 3 }} connectNulls />
-              ))}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      ) : <p className="py-10 text-center text-sm text-slate-500">{t('dash.criteriaEmpty')}</p>}
-      <div className="mt-4 space-y-1 text-sm text-slate-600">
-        {!gain && <p>{t('dash.improvementNeedsTwo')}</p>}
-        {data.weakest_criterion && <p>{t('dash.focusArea', { criterion: t(`crit.${data.weakest_criterion}`) })}</p>}
-      </div>
     </div>
   );
 }
@@ -70,68 +33,18 @@ export function Milestones({ items }) {
   return (
     <div className="card card-pad">
       <CardTitle icon={Trophy} color="text-amber-500">{t('dash.milestones')}</CardTitle>
-      <ul className="space-y-2">
+      <ul className="divide-y divide-slate-100">
         {(items || []).map((a) => (
-          <li key={a.id} className={`flex items-start gap-3 rounded-xl p-2.5 ${a.earned ? 'bg-amber-50' : 'opacity-55'}`}>
-            {a.earned ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-amber-500" /> : <Lock size={18} className="mt-0.5 shrink-0 text-slate-400" />}
-            <div>
-              <div className="text-sm font-semibold text-slate-900">{t(`ms.${a.id}`)}</div>
+          <li key={a.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
+            {a.earned ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-600" /> : <Lock size={18} className="mt-0.5 shrink-0 text-slate-300" />}
+            <div className="min-w-0 flex-1">
+              <div className={`text-sm font-semibold ${a.earned ? 'text-slate-900' : 'text-slate-500'}`}>{t(`ms.${a.id}`)}</div>
               <div className="text-xs text-slate-500">{t(`ms.${a.id}Text`)}</div>
             </div>
+            {a.earned && <span className="badge-green shrink-0">{t('site.earned')}</span>}
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-// The learner's own score records: question, transcript, criteria, measurements and any teacher review
-export function ScoreRecords({ history, pathway }) {
-  const { t } = useI18n();
-  const parts = (history || []).slice().reverse().flatMap((s) => s.breakdown.map((p) => ({ ...p, date: s.date })));
-  return (
-    <div className="card card-pad">
-      <CardTitle icon={FileSearch} color="text-cyan-600">{t('dash.scoreRecords')}</CardTitle>
-      {parts.length === 0 ? <p className="py-6 text-center text-sm text-slate-500">{t('dash.noAnswers')}</p> : (
-        <div className="space-y-2 max-h-[30rem] overflow-y-auto pr-1">
-          {parts.map((p) => (
-            <details key={p.id} className="group rounded-xl border border-slate-200 bg-white open:bg-slate-50/60">
-              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 p-3.5 text-sm">
-                <span className="text-slate-700">
-                  <span className="font-semibold">{p.date}</span> · {t('dash.part', { n: partNo(p.part) })}
-                </span>
-                <span className="flex items-center gap-2">
-                  {p.reviewed && <span className="badge-green">{t('dash.teacherReviewed')}</span>}
-                  {!p.reviewed && p.needs_review && <span className="badge-amber">{t('dash.awaitingReview')}</span>}
-                  <span className="font-bold text-brand-700">{fmtScore(p.score, pathway)}</span>
-                </span>
-              </summary>
-              <div className="space-y-2.5 px-3.5 pb-4 text-sm text-slate-700">
-                {p.question && <p><span className="font-medium text-slate-500">{t('dash.question')}:</span> {p.question}</p>}
-                {p.transcript && (
-                  <p className="rounded-lg bg-white p-3 ring-1 ring-slate-200 whitespace-pre-wrap">
-                    <span className="font-medium text-slate-500">{t('dash.whatWeHeard')}:</span> {p.transcript}
-                  </p>
-                )}
-                {p.criteria && (
-                  <div className="flex flex-wrap gap-2">
-                    {CRITERIA.map((k) => <span key={k} className="badge-gray">{t(`crit.${k}`)} {p.criteria[k] ?? '—'}</span>)}
-                  </div>
-                )}
-                {p.metrics && (
-                  <p className="text-xs text-slate-500">
-                    {[t('dash.words', { n: p.metrics.word_count }), t('dash.wpm', { n: p.metrics.speech_rate_wpm }),
-                      t('dash.pauses', { n: p.metrics.silent_pauses }), t('dash.fillers', { n: p.metrics.filled_pauses })].join(' · ')}
-                  </p>
-                )}
-                {p.feedback && <p className="italic text-slate-600">“{p.feedback}”</p>}
-                {p.reviewed && <p className="text-emerald-700">{t('dash.teacherReview', { ai: fmtScore(p.ai_score, pathway), score: fmtScore(p.score, pathway) })} {p.review_note}</p>}
-                {p.audit?.prompt_version && <p className="text-[11px] text-slate-400">{p.audit.model} · {p.audit.prompt_version} · {p.audit.asr_model}</p>}
-              </div>
-            </details>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -164,6 +77,15 @@ export function PrivacyCard() {
           <button onClick={toggle} className={state.recruiter_visible ? 'btn-secondary w-full' : 'btn-success w-full'}>
             {state.recruiter_visible ? t('dash.hide') : t('dash.share')}
           </button>
+          {/* a separate choice: the answers themselves (questions, transcripts, corrections) */}
+          <label className="mt-4 flex items-start gap-2 text-sm text-slate-700">
+            <input type="checkbox" className="mt-0.5 h-4 w-4" checked={!!state.share_sessions}
+              onChange={async (e) => {
+                setError('');
+                try { setState((await setShareSessions(e.target.checked)).data); } catch (err) { setError(err.response?.data?.error || 'Could not change the setting.'); }
+              }} />
+            <span>{t('dash.shareSessions')}<span className="mt-0.5 block text-xs text-slate-400">{t('dash.shareSessionsNote')}</span></span>
+          </label>
         </>
       ) : <p className="text-sm text-slate-500">{t('dash.schoolHidden')}</p>}
       {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
@@ -172,25 +94,51 @@ export function PrivacyCard() {
 }
 
 // Teachers' replies to the learner's messages
+/** My classes at a glance: classes joined, unread teacher messages and the latest reviews (full view: /classes). */
 export function TeacherReplies() {
   const { t } = useI18n();
-  const [items, setItems] = useState([]);
-  useEffect(() => { fetchMyInquiries().then((r) => setItems(r.data.inquiries || [])).catch(() => setItems([])); }, []);
-  if (items.length === 0) return null;
+  const [classes, setClasses] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  useEffect(() => {
+    fetchMyClasses().then((r) => setClasses(r.data.classes || [])).catch(() => setClasses([]));
+    fetchReviews().then((r) => setReviews((r.data.requests || []).filter((x) => x.status !== 'withdrawn').slice(0, 3))).catch(() => {});
+  }, []);
+  if (classes === null) return null;
+  const unread = classes.reduce((n, c) => n + c.unread, 0);
   return (
     <div className="card card-pad">
-      <CardTitle icon={MessageSquare}>{t('dash.messages')}</CardTitle>
-      <div className="space-y-3 max-h-[22rem] overflow-y-auto pr-1">
-        {items.map((i) => (
-          <div key={i.id} className="rounded-xl border border-slate-200 p-3.5 text-sm">
-            <div className="font-semibold text-slate-900">{i.subject}</div>
-            <p className="mt-1 text-slate-600">{i.message}</p>
-            {i.reply
-              ? <p className="mt-2 rounded-lg bg-emerald-50 p-2.5 text-emerald-800"><strong>{t('dash.teacher')}:</strong> {i.reply}</p>
-              : <p className="mt-2 text-xs text-slate-400">{t('dash.noReply')}</p>}
-          </div>
-        ))}
-      </div>
+      <CardTitle icon={GraduationCap}>{t('cls.title')}</CardTitle>
+      {classes.length === 0 ? (
+        <>
+          <p className="text-sm text-slate-600">{t('cls.cardEmpty')}</p>
+          <Link to="/classes?join=" className="btn-primary btn-sm mt-3">{t('dash.joinClass')}</Link>
+        </>
+      ) : (
+        <>
+          <ul className="space-y-2">
+            {classes.slice(0, 3).map((c) => (
+              <li key={c.class_code} className="flex items-center justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-sm">
+                <span className="min-w-0"><span className="block truncate font-semibold text-slate-800">{c.class_name}</span>
+                  <span className="block truncate text-xs text-slate-500">{c.teacher?.name}</span></span>
+                {c.unread > 0 && <span className="badge-red shrink-0">{c.unread}</span>}
+              </li>
+            ))}
+          </ul>
+          {reviews.length > 0 && (
+            <ul className="mt-3 space-y-1.5 text-sm">
+              {reviews.map((r) => (
+                <li key={r.id} className="flex items-center justify-between gap-2">
+                  <span className="truncate text-slate-600">{t('cls.assessmentOf', { date: r.summary?.date })}</span>
+                  <span className={r.status === 'reviewed' ? 'badge-green' : 'badge-amber'}>{t(`cls.st.${r.status}`)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link to={unread ? '/classes?tab=messages' : '/classes'} className="btn-secondary btn-sm mt-4 w-full">
+            {unread ? t('chat.unreadN', { n: unread }) : t('cls.open')}
+          </Link>
+        </>
+      )}
     </div>
   );
 }

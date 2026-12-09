@@ -1,0 +1,3568 @@
+{
+ "version": "sl-roles-2026.12",
+ "about": "English-intensive professional roles in Sri Lanka with the spoken-English level each seniority tier needs. Built by ml/job_matching/build_catalogue.py from O*NET 30.2 (CC BY 4.0); see that file for the rules and the Sri Lankan adjustments.",
+ "level_rule": "associate level from O*NET OCDI: < 53 B1, 53-59 B2, >= 59 C1; trainee -1, senior +1, lead +1 with meetings and putting-a-case; floor B1; ceiling C1 (C2 for roles whose work is spoken English itself)",
+ "categories": [
+  {
+   "id": "software_it",
+   "name": "Software & IT"
+  },
+  {
+   "id": "business_analysis",
+   "name": "Business Analysis & Data"
+  },
+  {
+   "id": "project_product",
+   "name": "Project & Product Management"
+  },
+  {
+   "id": "banking_finance",
+   "name": "Banking & Finance"
+  },
+  {
+   "id": "marketing_sales",
+   "name": "Marketing, Sales & Customer Success"
+  },
+  {
+   "id": "bpo_cx",
+   "name": "BPO / KPO & Customer Experience"
+  },
+  {
+   "id": "hr_training",
+   "name": "HR & Corporate Training"
+  },
+  {
+   "id": "education",
+   "name": "Education"
+  },
+  {
+   "id": "hospitality_tourism",
+   "name": "Hospitality & Tourism"
+  },
+  {
+   "id": "healthcare",
+   "name": "Healthcare"
+  },
+  {
+   "id": "law_compliance",
+   "name": "Law & Compliance"
+  },
+  {
+   "id": "media_comms",
+   "name": "Media & Communications"
+  },
+  {
+   "id": "aviation_logistics",
+   "name": "Aviation & Logistics"
+  }
+ ],
+ "roles": [
+  {
+   "id": "software_engineer",
+   "title": "Software Engineer",
+   "category": "software_it",
+   "category_name": "Software & IT",
+   "onet_code": "15-1252.00",
+   "onet_occupation": "Software Developers",
+   "ocdi": 53.5,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 53.5 -> B2",
+   "scales": [
+    "information_exchange",
+    "cooperation",
+    "meetings"
+   ],
+   "english_use": "Daily stand-ups, requirement clarifications and code reviews with overseas clients and teams.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Intern Software Engineer",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Software Engineer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Software Engineer",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Tech Lead",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "qa_engineer",
+   "title": "QA Engineer",
+   "category": "software_it",
+   "category_name": "Software & IT",
+   "onet_code": "15-1253.00",
+   "onet_occupation": "Software Quality Assurance Analysts and Testers",
+   "ocdi": 54.2,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 54.2 -> B2",
+   "scales": [
+    "information_exchange",
+    "cooperation"
+   ],
+   "english_use": "Explaining defects, test results and release risks to developers and clients.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee QA Engineer",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "QA Engineer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior QA Engineer",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "QA Lead",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "devops_engineer",
+   "title": "DevOps / Cloud Engineer",
+   "category": "software_it",
+   "category_name": "Software & IT",
+   "onet_code": "15-1244.00",
+   "onet_occupation": "Network and Computer Systems Administrators",
+   "ocdi": 53.1,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 53.1 -> B2",
+   "scales": [
+    "information_exchange",
+    "cooperation"
+   ],
+   "english_use": "Incident calls, change discussions and hand-overs across time zones.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee DevOps Engineer",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "DevOps Engineer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior DevOps Engineer",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "DevOps Lead",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "web_developer",
+   "title": "Front-end / Web Developer",
+   "category": "software_it",
+   "category_name": "Software & IT",
+   "onet_code": "15-1254.00",
+   "onet_occupation": "Web Developers",
+   "ocdi": 51.3,
+   "job_zone": "3",
+   "base_level": "B1",
+   "basis": "O*NET OCDI 51.3 -> B1",
+   "scales": [
+    "information_exchange",
+    "cooperation"
+   ],
+   "english_use": "Discussing designs and changes with designers, product owners and clients.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Intern Web Developer",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Web Developer",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Web Developer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Front-end Lead",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "it_support",
+   "title": "IT Support Engineer (international)",
+   "category": "software_it",
+   "category_name": "Software & IT",
+   "onet_code": "15-1232.00",
+   "onet_occupation": "Computer User Support Specialists",
+   "ocdi": 53.9,
+   "job_zone": "3",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 53.9 -> B2",
+   "scales": [
+    "information_exchange",
+    "cooperation",
+    "experience"
+   ],
+   "english_use": "Remote support calls with users abroad: understanding a problem and talking them through the fix.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "IT Support Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "experience"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "IT Support Engineer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "experience"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Support Engineer",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "experience"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Support Team Lead",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "experience",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security_analyst",
+   "title": "Cyber Security Analyst",
+   "category": "software_it",
+   "category_name": "Software & IT",
+   "onet_code": "15-1212.00",
+   "onet_occupation": "Information Security Analysts",
+   "ocdi": 53.2,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 53.2 -> B2",
+   "scales": [
+    "information_exchange",
+    "putting_a_case"
+   ],
+   "english_use": "Explaining risks and incidents to technical and non-technical stakeholders.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Security Intern",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Security Analyst",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Security Analyst",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Security Lead",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "solutions_architect",
+   "title": "Solutions Architect",
+   "category": "software_it",
+   "category_name": "Software & IT",
+   "onet_code": "15-1299.08",
+   "onet_occupation": "Computer Systems Engineers/Architects",
+   "ocdi": 55.1,
+   "job_zone": "3",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 55.1 -> B2",
+   "scales": [
+    "putting_a_case",
+    "meetings",
+    "information_exchange"
+   ],
+   "english_use": "Presenting and defending technical designs to clients and pre-sales meetings.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Associate Architect",
+     "level": "B1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Solutions Architect",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Solutions Architect",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Principal Architect",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "information_exchange"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ux_designer",
+   "title": "UI/UX Designer",
+   "category": "software_it",
+   "category_name": "Software & IT",
+   "onet_code": "27-1024.00",
+   "onet_occupation": "Graphic Designers",
+   "ocdi": 51.6,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 51.6 -> B1; adjusted to B2 for Sri Lanka: User-research interviews and design presentations to clients.",
+   "scales": [
+    "information_exchange",
+    "putting_a_case",
+    "cooperation"
+   ],
+   "english_use": "User-research interviews and design presentations to clients.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "UX Intern",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "UI/UX Designer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior UX Designer",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Design Lead",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "cooperation",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "technical_writer",
+   "title": "Technical Writer",
+   "category": "software_it",
+   "category_name": "Software & IT",
+   "onet_code": "27-3042.00",
+   "onet_occupation": "Technical Writers",
+   "ocdi": 53.1,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 53.1 -> B2",
+   "scales": [
+    "information_exchange",
+    "cooperation"
+   ],
+   "english_use": "Interviewing engineers and subject experts to document products.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee Technical Writer",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Technical Writer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Technical Writer",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Documentation Lead",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "business_analyst",
+   "title": "Business Analyst",
+   "category": "business_analysis",
+   "category_name": "Business Analysis & Data",
+   "onet_code": "15-1211.00",
+   "onet_occupation": "Computer Systems Analysts",
+   "ocdi": 56.4,
+   "job_zone": "3",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 56.4 -> B2",
+   "scales": [
+    "meetings",
+    "information_exchange",
+    "putting_a_case"
+   ],
+   "english_use": "Running requirement workshops, clarifying needs with clients and presenting solutions.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee Business Analyst",
+     "level": "B1",
+     "scales": [
+      "meetings",
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Business Analyst",
+     "level": "B2",
+     "scales": [
+      "meetings",
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Business Analyst",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Lead Business Analyst",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "information_exchange",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "data_analyst",
+   "title": "Data / BI Analyst",
+   "category": "business_analysis",
+   "category_name": "Business Analysis & Data",
+   "onet_code": "15-2051.01",
+   "onet_occupation": "Business Intelligence Analysts",
+   "ocdi": 58.7,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 58.7 -> B2",
+   "scales": [
+    "information_exchange",
+    "putting_a_case"
+   ],
+   "english_use": "Explaining findings and dashboards to managers and clients.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee Data Analyst",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Data Analyst",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Data Analyst",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Analytics Lead",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "management_consultant",
+   "title": "Management Consultant",
+   "category": "business_analysis",
+   "category_name": "Business Analysis & Data",
+   "onet_code": "13-1111.00",
+   "onet_occupation": "Management Analysts",
+   "ocdi": 59.3,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 59.3 -> C1",
+   "scales": [
+    "putting_a_case",
+    "meetings",
+    "experience"
+   ],
+   "english_use": "Client interviews, workshops and recommendations to senior management.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Consulting Analyst",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "experience"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Consultant",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "experience"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Consultant",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "experience"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Engagement Manager",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "experience"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kpo_research_analyst",
+   "title": "KPO Research Analyst",
+   "category": "business_analysis",
+   "category_name": "Business Analysis & Data",
+   "onet_code": "13-1161.00",
+   "onet_occupation": "Market Research Analysts and Marketing Specialists",
+   "ocdi": 58.3,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 58.3 -> B2",
+   "scales": [
+    "information_exchange",
+    "experience"
+   ],
+   "english_use": "Calls with overseas analysts and clients about research findings.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Research Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Research Analyst",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Research Analyst",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Research Team Lead",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "experience",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "project_manager",
+   "title": "IT Project Manager",
+   "category": "project_product",
+   "category_name": "Project & Product Management",
+   "onet_code": "15-1299.09",
+   "onet_occupation": "Information Technology Project Managers",
+   "ocdi": 55.5,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 55.5 -> B2; adjusted to C1 for Sri Lanka: Negotiates scope and reports to overseas clients and leadership; O*NET's own required level is C1.",
+   "scales": [
+    "meetings",
+    "putting_a_case",
+    "cooperation"
+   ],
+   "english_use": "Status meetings, scope negotiation and reporting to clients and leadership.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Project Coordinator",
+     "level": "B2",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Project Manager",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Project Manager",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Programme Manager",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scrum_master",
+   "title": "Scrum Master",
+   "category": "project_product",
+   "category_name": "Project & Product Management",
+   "onet_code": "15-1299.09",
+   "onet_occupation": "Information Technology Project Managers",
+   "ocdi": 55.5,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 55.5 -> B2",
+   "scales": [
+    "meetings",
+    "cooperation",
+    "putting_a_case"
+   ],
+   "english_use": "Facilitating ceremonies and resolving blockers with distributed teams.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Associate Scrum Master",
+     "level": "B1",
+     "scales": [
+      "meetings",
+      "cooperation",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Scrum Master",
+     "level": "B2",
+     "scales": [
+      "meetings",
+      "cooperation",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Scrum Master",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "cooperation",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Agile Coach",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "cooperation",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "product_manager",
+   "title": "Product Manager",
+   "category": "project_product",
+   "category_name": "Project & Product Management",
+   "onet_code": "15-1299.09",
+   "onet_occupation": "Information Technology Project Managers",
+   "ocdi": 55.5,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 55.5 -> B2; adjusted to C1 for Sri Lanka: Presents road maps and negotiates priorities with customers and leadership.",
+   "scales": [
+    "putting_a_case",
+    "meetings",
+    "information_exchange"
+   ],
+   "english_use": "Presenting road maps and negotiating priorities with customers and leadership.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Associate Product Manager",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Product Manager",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Product Manager",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Head of Product",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "information_exchange"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "relationship_manager",
+   "title": "Relationship Manager",
+   "category": "banking_finance",
+   "category_name": "Banking & Finance",
+   "onet_code": "41-3031.00",
+   "onet_occupation": "Securities, Commodities, and Financial Services Sales Agents",
+   "ocdi": 55.1,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 55.1 -> B2",
+   "scales": [
+    "putting_a_case",
+    "information_exchange",
+    "experience"
+   ],
+   "english_use": "Advising corporate and private-banking clients, often in English.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Relationship Officer",
+     "level": "B1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Relationship Manager",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Relationship Manager",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Head of Relationship Banking",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "experience",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "financial_analyst",
+   "title": "Credit / Financial Analyst",
+   "category": "banking_finance",
+   "category_name": "Banking & Finance",
+   "onet_code": "13-2041.00",
+   "onet_occupation": "Credit Analysts",
+   "ocdi": 55.0,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 55.0 -> B2",
+   "scales": [
+    "information_exchange",
+    "putting_a_case"
+   ],
+   "english_use": "Presenting analyses and recommendations to credit committees and management.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee Analyst",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Financial Analyst",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Financial Analyst",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Finance Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "investment_advisor",
+   "title": "Investment / Wealth Advisor",
+   "category": "banking_finance",
+   "category_name": "Banking & Finance",
+   "onet_code": "13-2052.00",
+   "onet_occupation": "Personal Financial Advisors",
+   "ocdi": 57.8,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 57.8 -> B2",
+   "scales": [
+    "putting_a_case",
+    "information_exchange"
+   ],
+   "english_use": "Explaining products and risk to clients and earning their trust.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee Advisor",
+     "level": "B1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Investment Advisor",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Advisor",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Wealth Manager",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "auditor",
+   "title": "External Auditor",
+   "category": "banking_finance",
+   "category_name": "Banking & Finance",
+   "onet_code": "13-2011.00",
+   "onet_occupation": "Accountants and Auditors",
+   "ocdi": 55.2,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 55.2 -> B2",
+   "scales": [
+    "information_exchange",
+    "meetings"
+   ],
+   "english_use": "Client meetings, interviews with finance teams and presenting findings.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Audit Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Audit Associate",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Audit Senior",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Audit Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "digital_marketer",
+   "title": "Digital Marketing Executive",
+   "category": "marketing_sales",
+   "category_name": "Marketing, Sales & Customer Success",
+   "onet_code": "13-1161.01",
+   "onet_occupation": "Search Marketing Strategists",
+   "ocdi": 56.0,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 56.0 -> B2",
+   "scales": [
+    "putting_a_case",
+    "cooperation"
+   ],
+   "english_use": "Pitching campaigns and reporting results to clients and brand teams.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Digital Marketing Intern",
+     "level": "B1",
+     "scales": [
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Digital Marketing Executive",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Digital Marketer",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Digital Marketing Manager",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "cooperation",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brand_manager",
+   "title": "Brand Manager",
+   "category": "marketing_sales",
+   "category_name": "Marketing, Sales & Customer Success",
+   "onet_code": "11-2021.00",
+   "onet_occupation": "Marketing Managers",
+   "ocdi": 58.4,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 58.4 -> B2",
+   "scales": [
+    "putting_a_case",
+    "meetings",
+    "cooperation"
+   ],
+   "english_use": "Presenting brand plans, briefing agencies and leading cross-functional meetings.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Management Trainee (Marketing)",
+     "level": "B1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Assistant Brand Manager",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Brand Manager",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Marketing Manager",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "cooperation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "business_development",
+   "title": "Business Development Executive",
+   "category": "marketing_sales",
+   "category_name": "Marketing, Sales & Customer Success",
+   "onet_code": "41-4011.00",
+   "onet_occupation": "Sales Representatives, Wholesale and Manufacturing, Technical and Scientific Products",
+   "ocdi": 60.5,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 60.5 -> C1",
+   "scales": [
+    "putting_a_case",
+    "information_exchange",
+    "experience"
+   ],
+   "english_use": "Pitching services to overseas prospects and negotiating deals.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "BD Trainee",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Business Development Executive",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior BD Manager",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Head of Business Development",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "experience",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "account_manager",
+   "title": "Key Account Manager",
+   "category": "marketing_sales",
+   "category_name": "Marketing, Sales & Customer Success",
+   "onet_code": "41-4012.00",
+   "onet_occupation": "Sales Representatives, Wholesale and Manufacturing, Except Technical and Scientific Products",
+   "ocdi": 57.2,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 57.2 -> B2",
+   "scales": [
+    "putting_a_case",
+    "information_exchange",
+    "meetings"
+   ],
+   "english_use": "Keeping client relationships, reviews and renewals.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Account Executive Trainee",
+     "level": "B1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Account Manager",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Account Manager",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Head of Accounts",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "customer_success",
+   "title": "Customer Success Manager",
+   "category": "marketing_sales",
+   "category_name": "Marketing, Sales & Customer Success",
+   "onet_code": "43-4051.00",
+   "onet_occupation": "Customer Service Representatives",
+   "ocdi": 52.1,
+   "job_zone": "2",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 52.1 -> B1; adjusted to B2 for Sri Lanka: Advises overseas SaaS customers on video calls; employers expect upper-intermediate speaking.",
+   "scales": [
+    "information_exchange",
+    "putting_a_case",
+    "cooperation"
+   ],
+   "english_use": "Onboarding and advising overseas SaaS customers on video calls.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Customer Success Associate",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Customer Success Manager",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior CSM",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Head of Customer Success",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "cooperation",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cx_voice",
+   "title": "Customer Experience Associate (voice)",
+   "category": "bpo_cx",
+   "category_name": "BPO / KPO & Customer Experience",
+   "onet_code": "43-4051.00",
+   "onet_occupation": "Customer Service Representatives",
+   "ocdi": 52.1,
+   "job_zone": "2",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 52.1 -> B1; adjusted to B2 for Sri Lanka: Voice support for overseas customers: Sri Lankan BPOs test spoken English at hiring.",
+   "scales": [
+    "information_exchange",
+    "cooperation"
+   ],
+   "english_use": "Voice support for customers in the UK, US and Australia.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "CX Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Customer Experience Associate",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior CX Associate",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "CX Team Leader",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cx_quality",
+   "title": "CX Quality & Training Analyst",
+   "category": "bpo_cx",
+   "category_name": "BPO / KPO & Customer Experience",
+   "onet_code": "13-1151.00",
+   "onet_occupation": "Training and Development Specialists",
+   "ocdi": 59.9,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 59.9 -> C1",
+   "scales": [
+    "information_exchange",
+    "putting_a_case",
+    "meetings"
+   ],
+   "english_use": "Evaluating calls and coaching agents on how they speak to customers.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Quality Trainee",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Quality Analyst",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Quality Analyst",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Quality & Training Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bpo_operations",
+   "title": "BPO Operations Manager",
+   "category": "bpo_cx",
+   "category_name": "BPO / KPO & Customer Experience",
+   "onet_code": "43-1011.00",
+   "onet_occupation": "First-Line Supervisors of Office and Administrative Support Workers",
+   "ocdi": 55.1,
+   "job_zone": "3",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 55.1 -> B2",
+   "scales": [
+    "meetings",
+    "putting_a_case",
+    "cooperation"
+   ],
+   "english_use": "Client governance calls, team briefings and escalations.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Operations Trainee",
+     "level": "B1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Assistant Operations Manager",
+     "level": "B2",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Operations Manager",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Senior Operations Manager",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hr_executive",
+   "title": "HR Executive",
+   "category": "hr_training",
+   "category_name": "HR & Corporate Training",
+   "onet_code": "13-1071.00",
+   "onet_occupation": "Human Resources Specialists",
+   "ocdi": 56.9,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 56.9 -> B2",
+   "scales": [
+    "information_exchange",
+    "cooperation",
+    "putting_a_case"
+   ],
+   "english_use": "Employee conversations, policy briefings and handling grievances.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "HR Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "HR Executive",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior HR Executive",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "HR Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "talent_acquisition",
+   "title": "Talent Acquisition Specialist",
+   "category": "hr_training",
+   "category_name": "HR & Corporate Training",
+   "onet_code": "13-1071.00",
+   "onet_occupation": "Human Resources Specialists",
+   "ocdi": 56.9,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 56.9 -> B2",
+   "scales": [
+    "information_exchange",
+    "putting_a_case",
+    "experience"
+   ],
+   "english_use": "Interviewing candidates and selling roles to them.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Recruitment Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "experience"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Talent Acquisition Specialist",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "experience"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Recruiter",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "experience"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Talent Acquisition Lead",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "experience",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ld_specialist",
+   "title": "Learning & Development Specialist",
+   "category": "hr_training",
+   "category_name": "HR & Corporate Training",
+   "onet_code": "13-1151.00",
+   "onet_occupation": "Training and Development Specialists",
+   "ocdi": 59.9,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 59.9 -> C1",
+   "scales": [
+    "information_exchange",
+    "meetings",
+    "putting_a_case"
+   ],
+   "english_use": "Running workshops and training sessions for staff.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "L&D Trainee",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "meetings",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "L&D Specialist",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "meetings",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior L&D Specialist",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "meetings",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "L&D Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hr_business_partner",
+   "title": "HR Business Partner",
+   "category": "hr_training",
+   "category_name": "HR & Corporate Training",
+   "onet_code": "11-3121.00",
+   "onet_occupation": "Human Resources Managers",
+   "ocdi": 62.1,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 62.1 -> C1",
+   "scales": [
+    "putting_a_case",
+    "meetings",
+    "cooperation"
+   ],
+   "english_use": "Advising managers and leading difficult conversations.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "HR Associate",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "HR Business Partner",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior HR Business Partner",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Head of HR",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "meetings",
+      "cooperation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "english_teacher",
+   "title": "English Teacher",
+   "category": "education",
+   "category_name": "Education",
+   "onet_code": "25-2031.00",
+   "onet_occupation": "Secondary School Teachers, Except Special and Career/Technical Education",
+   "ocdi": 59.9,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 59.9 -> C1",
+   "scales": [
+    "information_exchange",
+    "putting_a_case",
+    "meetings"
+   ],
+   "english_use": "Teaching through English and modelling spoken English for students.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee Teacher",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "English Teacher",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior English Teacher",
+     "level": "C2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Head of English",
+     "level": "C2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "spoken_english_trainer",
+   "title": "Spoken English / IELTS Trainer",
+   "category": "education",
+   "category_name": "Education",
+   "onet_code": "25-3011.00",
+   "onet_occupation": "Adult Basic Education, Adult Secondary Education, and English as a Second Language Instructors",
+   "ocdi": 55.5,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 55.5 -> B2; adjusted to C1 for Sri Lanka: Teaches speaking itself, so fluent model speech is part of the job.",
+   "scales": [
+    "information_exchange",
+    "putting_a_case"
+   ],
+   "english_use": "Teaching speaking itself: explanation, feedback and fluent model speech.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Assistant Trainer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Spoken English Trainer",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Trainer",
+     "level": "C2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Academic Coordinator",
+     "level": "C2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lecturer",
+   "title": "University Lecturer",
+   "category": "education",
+   "category_name": "Education",
+   "onet_code": "25-1123.00",
+   "onet_occupation": "English Language and Literature Teachers, Postsecondary",
+   "ocdi": 66.4,
+   "job_zone": "5",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 66.4 -> C1",
+   "scales": [
+    "putting_a_case",
+    "information_exchange",
+    "meetings"
+   ],
+   "english_use": "Lectures, supervision and academic discussion in English.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Assistant Lecturer",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Lecturer",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Lecturer",
+     "level": "C2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Professor / Head of Department",
+     "level": "C2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "corporate_trainer",
+   "title": "Corporate Trainer",
+   "category": "education",
+   "category_name": "Education",
+   "onet_code": "13-1151.00",
+   "onet_occupation": "Training and Development Specialists",
+   "ocdi": 59.9,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 59.9 -> C1",
+   "scales": [
+    "information_exchange",
+    "putting_a_case",
+    "meetings"
+   ],
+   "english_use": "Delivering soft-skills and product training to adult professionals.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Associate Trainer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Corporate Trainer",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Corporate Trainer",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Training Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guest_relations",
+   "title": "Guest Relations Executive",
+   "category": "hospitality_tourism",
+   "category_name": "Hospitality & Tourism",
+   "onet_code": "43-4081.00",
+   "onet_occupation": "Hotel, Motel, and Resort Desk Clerks",
+   "ocdi": 49.9,
+   "job_zone": "2",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 49.9 -> B1; adjusted to B2 for Sri Lanka: Speaks with international guests all day, including complaint handling.",
+   "scales": [
+    "information_exchange",
+    "cooperation",
+    "experience"
+   ],
+   "english_use": "Welcoming international guests, handling requests and complaints.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Guest Relations Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "experience"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Guest Relations Executive",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "experience"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Guest Relations Executive",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "experience"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Front Office Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "experience",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "travel_consultant",
+   "title": "Travel Consultant",
+   "category": "hospitality_tourism",
+   "category_name": "Hospitality & Tourism",
+   "onet_code": "41-3041.00",
+   "onet_occupation": "Travel Agents",
+   "ocdi": 54.2,
+   "job_zone": "3",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 54.2 -> B2",
+   "scales": [
+    "information_exchange",
+    "putting_a_case"
+   ],
+   "english_use": "Planning tours with overseas clients and agents by phone and video.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Travel Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Travel Consultant",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Travel Consultant",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Travel Operations Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tourist_guide",
+   "title": "National Tourist Guide",
+   "category": "hospitality_tourism",
+   "category_name": "Hospitality & Tourism",
+   "onet_code": "39-7011.00",
+   "onet_occupation": "Tour Guides and Escorts",
+   "ocdi": 51.8,
+   "job_zone": "3",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 51.8 -> B1; adjusted to B2 for Sri Lanka: Licensed national guides explain history and culture to foreign groups for hours.",
+   "scales": [
+    "information_exchange",
+    "experience"
+   ],
+   "english_use": "Explaining history, culture and nature to foreign visitors for hours at a time.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee Guide",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "National Tourist Guide",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Guide",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Tour Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "experience",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hotel_manager",
+   "title": "Hotel Operations Manager",
+   "category": "hospitality_tourism",
+   "category_name": "Hospitality & Tourism",
+   "onet_code": "11-9081.00",
+   "onet_occupation": "Lodging Managers",
+   "ocdi": 56.9,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 56.9 -> B2",
+   "scales": [
+    "meetings",
+    "putting_a_case",
+    "cooperation"
+   ],
+   "english_use": "Guest recovery, staff briefings and meetings with tour operators.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Hotel Management Trainee",
+     "level": "B1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Assistant Manager",
+     "level": "B2",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Operations Manager",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "General Manager",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "event_coordinator",
+   "title": "Event & MICE Coordinator",
+   "category": "hospitality_tourism",
+   "category_name": "Hospitality & Tourism",
+   "onet_code": "13-1121.00",
+   "onet_occupation": "Meeting, Convention, and Event Planners",
+   "ocdi": 57.2,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 57.2 -> B2",
+   "scales": [
+    "information_exchange",
+    "cooperation",
+    "meetings"
+   ],
+   "english_use": "Coordinating conferences and weddings with overseas clients and suppliers.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Events Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Event Coordinator",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Event Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Head of Events",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nurse",
+   "title": "Nurse (private / international)",
+   "category": "healthcare",
+   "category_name": "Healthcare",
+   "onet_code": "29-1141.00",
+   "onet_occupation": "Registered Nurses",
+   "ocdi": 62.1,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 62.1 -> C1",
+   "scales": [
+    "information_exchange",
+    "cooperation"
+   ],
+   "english_use": "Talking with patients and doctors; overseas registration tests spoken English.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Student Nurse",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Staff Nurse",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Nurse",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Nursing Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pharmacist",
+   "title": "Pharmacist",
+   "category": "healthcare",
+   "category_name": "Healthcare",
+   "onet_code": "29-1051.00",
+   "onet_occupation": "Pharmacists",
+   "ocdi": 62.6,
+   "job_zone": "5",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 62.6 -> C1",
+   "scales": [
+    "information_exchange",
+    "cooperation"
+   ],
+   "english_use": "Counselling patients and advising prescribers.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Pre-registration Pharmacist",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Pharmacist",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Pharmacist",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Chief Pharmacist",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "medical_representative",
+   "title": "Medical Representative",
+   "category": "healthcare",
+   "category_name": "Healthcare",
+   "onet_code": "41-4012.00",
+   "onet_occupation": "Sales Representatives, Wholesale and Manufacturing, Except Technical and Scientific Products",
+   "ocdi": 57.2,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 57.2 -> B2; adjusted to B2 for Sri Lanka: Short product presentations to doctors; most Sri Lankan employers ask for good spoken English, not advanced.",
+   "scales": [
+    "putting_a_case",
+    "information_exchange"
+   ],
+   "english_use": "Presenting products to doctors and pharmacists.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee Medical Representative",
+     "level": "B1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Medical Representative",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Medical Representative",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Area Sales Manager",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "healthcare_admin",
+   "title": "Healthcare Administrator",
+   "category": "healthcare",
+   "category_name": "Healthcare",
+   "onet_code": "11-9111.00",
+   "onet_occupation": "Medical and Health Services Managers",
+   "ocdi": 59.9,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 59.9 -> C1",
+   "scales": [
+    "meetings",
+    "putting_a_case",
+    "cooperation"
+   ],
+   "english_use": "Coordinating departments, patients and international insurers.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Administration Trainee",
+     "level": "B2",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Healthcare Administrator",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Administrator",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Hospital Manager",
+     "level": "C1",
+     "scales": [
+      "meetings",
+      "putting_a_case",
+      "cooperation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lawyer",
+   "title": "Attorney-at-Law (corporate)",
+   "category": "law_compliance",
+   "category_name": "Law & Compliance",
+   "onet_code": "23-1011.00",
+   "onet_occupation": "Lawyers",
+   "ocdi": 67.9,
+   "job_zone": "5",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 67.9 -> C1",
+   "scales": [
+    "putting_a_case",
+    "information_exchange",
+    "meetings"
+   ],
+   "english_use": "Advising clients, negotiating and arguing in English.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Apprentice / Legal Intern",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Associate",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Associate",
+     "level": "C2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Partner",
+     "level": "C2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "legal_officer",
+   "title": "Legal Officer (in-house)",
+   "category": "law_compliance",
+   "category_name": "Law & Compliance",
+   "onet_code": "23-2011.00",
+   "onet_occupation": "Paralegals and Legal Assistants",
+   "ocdi": 54.8,
+   "job_zone": "3",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 54.8 -> B2",
+   "scales": [
+    "information_exchange",
+    "putting_a_case"
+   ],
+   "english_use": "Explaining contracts and legal risk to business teams.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Legal Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Legal Officer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Legal Officer",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Legal Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "compliance_officer",
+   "title": "Compliance / AML Officer",
+   "category": "law_compliance",
+   "category_name": "Law & Compliance",
+   "onet_code": "13-1041.00",
+   "onet_occupation": "Compliance Officers",
+   "ocdi": 54.4,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 54.4 -> B2",
+   "scales": [
+    "information_exchange",
+    "putting_a_case"
+   ],
+   "english_use": "Interviews, investigations and briefings to management and regulators.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Compliance Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Compliance Officer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Compliance Officer",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Head of Compliance",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pr_executive",
+   "title": "PR / Corporate Communications Executive",
+   "category": "media_comms",
+   "category_name": "Media & Communications",
+   "onet_code": "27-3031.00",
+   "onet_occupation": "Public Relations Specialists",
+   "ocdi": 59.3,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 59.3 -> C1",
+   "scales": [
+    "putting_a_case",
+    "information_exchange",
+    "meetings"
+   ],
+   "english_use": "Media briefings, client meetings and speaking for the organisation.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Communications Trainee",
+     "level": "B2",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "PR Executive",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior PR Executive",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Head of Communications",
+     "level": "C1",
+     "scales": [
+      "putting_a_case",
+      "information_exchange",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "journalist",
+   "title": "Journalist (English media)",
+   "category": "media_comms",
+   "category_name": "Media & Communications",
+   "onet_code": "27-3023.00",
+   "onet_occupation": "News Analysts, Reporters, and Journalists",
+   "ocdi": 55.7,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 55.7 -> B2",
+   "scales": [
+    "information_exchange",
+    "experience"
+   ],
+   "english_use": "Interviews, reporting and editorial meetings in English.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee Journalist",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Journalist",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Journalist",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "experience"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "News Editor",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "experience",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "presenter",
+   "title": "TV / Radio Presenter (English)",
+   "category": "media_comms",
+   "category_name": "Media & Communications",
+   "onet_code": "27-3011.00",
+   "onet_occupation": "Broadcast Announcers and Radio Disc Jockeys",
+   "ocdi": 60.1,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 60.1 -> C1",
+   "scales": [
+    "information_exchange",
+    "experience",
+    "putting_a_case"
+   ],
+   "english_use": "Live presenting and interviewing in English.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee Presenter",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "experience",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Presenter",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "experience",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Presenter",
+     "level": "C2",
+     "scales": [
+      "information_exchange",
+      "experience",
+      "putting_a_case"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Head of Programming",
+     "level": "C2",
+     "scales": [
+      "information_exchange",
+      "experience",
+      "putting_a_case",
+      "meetings"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "interpreter",
+   "title": "Interpreter / Translator",
+   "category": "media_comms",
+   "category_name": "Media & Communications",
+   "onet_code": "27-3091.00",
+   "onet_occupation": "Interpreters and Translators",
+   "ocdi": 63.9,
+   "job_zone": "4",
+   "base_level": "C1",
+   "basis": "O*NET OCDI 63.9 -> C1",
+   "scales": [
+    "information_exchange"
+   ],
+   "english_use": "Interpreting meetings, courts and conferences.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Trainee Interpreter",
+     "level": "B2",
+     "scales": [
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Interpreter",
+     "level": "C1",
+     "scales": [
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Interpreter",
+     "level": "C2",
+     "scales": [
+      "information_exchange"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Lead Interpreter",
+     "level": "C2",
+     "scales": [
+      "information_exchange",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_writer",
+   "title": "Content Writer / Copywriter",
+   "category": "media_comms",
+   "category_name": "Media & Communications",
+   "onet_code": "27-3043.00",
+   "onet_occupation": "Writers and Authors",
+   "ocdi": 54.3,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 54.3 -> B2",
+   "scales": [
+    "information_exchange",
+    "cooperation"
+   ],
+   "english_use": "Client briefings and presenting ideas to brand teams.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Content Intern",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Content Writer",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Copywriter",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Content Lead",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cabin_crew",
+   "title": "Cabin Crew",
+   "category": "aviation_logistics",
+   "category_name": "Aviation & Logistics",
+   "onet_code": "53-2031.00",
+   "onet_occupation": "Flight Attendants",
+   "ocdi": 54.5,
+   "job_zone": "2",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 54.5 -> B2",
+   "scales": [
+    "information_exchange",
+    "cooperation"
+   ],
+   "english_use": "Safety briefings and service for international passengers.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Cabin Crew Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Cabin Crew",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Cabin Crew",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Cabin Supervisor",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "airline_customer_service",
+   "title": "Airline / Airport Customer Service Agent",
+   "category": "aviation_logistics",
+   "category_name": "Aviation & Logistics",
+   "onet_code": "43-4181.00",
+   "onet_occupation": "Reservation and Transportation Ticket Agents and Travel Clerks",
+   "ocdi": 53.9,
+   "job_zone": "2",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 53.9 -> B2",
+   "scales": [
+    "information_exchange",
+    "cooperation"
+   ],
+   "english_use": "Check-in, transfers and disruption handling with international travellers.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Customer Service Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Customer Service Agent",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Agent",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Duty Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "logistics_coordinator",
+   "title": "Logistics / Freight Coordinator",
+   "category": "aviation_logistics",
+   "category_name": "Aviation & Logistics",
+   "onet_code": "13-1081.00",
+   "onet_occupation": "Logisticians",
+   "ocdi": 58.1,
+   "job_zone": "4",
+   "base_level": "B2",
+   "basis": "O*NET OCDI 58.1 -> B2",
+   "scales": [
+    "information_exchange",
+    "cooperation",
+    "meetings"
+   ],
+   "english_use": "Coordinating shipments with overseas agents, shipping lines and clients.",
+   "tiers": [
+    {
+     "id": "trainee",
+     "name": "Trainee / Intern",
+     "title": "Logistics Trainee",
+     "level": "B1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings"
+     ]
+    },
+    {
+     "id": "associate",
+     "name": "Associate",
+     "title": "Logistics Executive",
+     "level": "B2",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings"
+     ]
+    },
+    {
+     "id": "senior",
+     "name": "Senior",
+     "title": "Senior Logistics Executive",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings"
+     ]
+    },
+    {
+     "id": "lead",
+     "name": "Lead / Manager",
+     "title": "Logistics Manager",
+     "level": "C1",
+     "scales": [
+      "information_exchange",
+      "cooperation",
+      "meetings",
+      "putting_a_case"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ClipboardCheck, MessageSquare, Send, AlertTriangle } from 'lucide-react';
+import { ClipboardCheck, AlertTriangle } from 'lucide-react';
 import { useI18n } from '../../i18n';
 
 const PORTAL_SVC = import.meta.env?.VITE_PORTAL_SVC_URL || "http://localhost:5005";
@@ -16,7 +16,7 @@ const FLAG_TEXT = {
 const CRIT = { fluency_coherence: 'Fluency', lexical_resource: 'Vocabulary', grammar: 'Grammar' };
 
 // Human in the loop: flagged answers wait for the teacher, whose decision replaces the AI score
-function ReviewQueue({ token, onReviewed }) {
+export function ReviewQueue({ token, onReviewed }) {
   const { t } = useI18n();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -58,13 +58,13 @@ function ReviewQueue({ token, onReviewed }) {
   return (
     <div className="card p-6">
       <div className="flex items-center gap-2 mb-1">
-        <ClipboardCheck className="w-5 h-5 text-indigo-600" />
+        <ClipboardCheck className="w-5 h-5 text-slate-500" />
         <h2 className="section-title">{t('portal.reviewTitle')} ({items.length})</h2>
       </div>
       <p className="text-xs text-gray-500 mb-4">
         Answers the system was unsure about. Confirm the AI score or enter your own; your score replaces it.
       </p>
-      {message && <div className="mb-3 text-sm text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-lg p-2">{message}</div>}
+      {message && <div className="mb-3 rounded-lg border border-slate-200 bg-white p-2 text-sm text-slate-800">{message}</div>}
       {loading ? (
         <div className="text-sm text-gray-500 py-6 text-center">Loading...</div>
       ) : items.length === 0 ? (
@@ -77,10 +77,11 @@ function ReviewQueue({ token, onReviewed }) {
             <div key={item.id} className="border border-gray-200 rounded-lg p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-sm">
-                  <span className="font-semibold text-gray-900">{item.email}</span>
+                  <span className="font-semibold text-gray-900">{item.name || item.email}</span>
+                  {item.username && <span className="ml-1 text-xs text-gray-400">@{item.username}</span>}
                   <span className="text-gray-400"> · {item.class_name} · {String(item.part).replace('_', ' ')} · {item.timestamp?.slice(0, 10)}</span>
                 </div>
-                <span className="text-sm font-bold text-indigo-600">AI score {item.ai_score} ({scale(item)})</span>
+                <span className="text-sm font-semibold text-slate-900">AI score {item.ai_score} ({scale(item)})</span>
               </div>
               <ul className="mt-2 space-y-1">
                 {(item.flags || []).map((f) => (
@@ -113,7 +114,7 @@ function ReviewQueue({ token, onReviewed }) {
                   </div>
                 </div>
               ) : (
-                <button onClick={() => { setOpen(item.id); setScore(''); setNote(''); }} className="mt-2 text-xs font-bold text-indigo-600 hover:text-indigo-800">
+                <button onClick={() => { setOpen(item.id); setScore(''); setNote(''); }} className="mt-2 text-xs font-semibold text-brand-700 hover:underline">
                   Open answer →
                 </button>
               )}
@@ -125,73 +126,6 @@ function ReviewQueue({ token, onReviewed }) {
   );
 }
 
-// Teacher quick feedback (thesis 3.6.7): learner messages with an in-app reply
-function Inbox({ token, teacherId }) {
-  const { t } = useI18n();
-  const [items, setItems] = useState([]);
-  const [drafts, setDrafts] = useState({});
-
-  const load = async () => {
-    if (!teacherId) return;
-    const res = await fetch(`${PORTAL_SVC}/api/portal/student/inquiries/${teacherId}`, { headers: { Authorization: `Bearer ${token}` } });
-    setItems(res.ok ? (await res.json()).inquiries || [] : []);
-  };
-  useEffect(() => { load(); }, [teacherId]);
-
-  const reply = async (id) => {
-    const res = await fetch(`${PORTAL_SVC}/api/portal/student/inquiries/${id}/reply`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ reply: drafts[id] || '' }),
-    });
-    if (res.ok) { setDrafts((d) => ({ ...d, [id]: '' })); load(); }
-  };
-
-  return (
-    <div className="card p-6">
-      <div className="flex items-center gap-2 mb-4">
-        <MessageSquare className="w-5 h-5 text-indigo-600" />
-        <h2 className="section-title">{t('portal.messagesTitle')} ({items.filter((i) => !i.reply).length})</h2>
-      </div>
-      {items.length === 0 ? (
-        <div className="text-sm text-gray-500 py-6 text-center bg-gray-50 rounded-lg border border-dashed border-gray-300">No messages yet.</div>
-      ) : (
-        <div className="space-y-3 max-h-[28rem] overflow-y-auto pr-1">
-          {items.map((i) => (
-            <div key={i.id} className="border border-gray-200 rounded-lg p-4 text-sm">
-              <div className="flex justify-between gap-2 flex-wrap">
-                <span className="font-semibold text-gray-900">{i.subject}</span>
-                <span className="text-xs text-gray-400">{i.student_email} · {i.class_code} · {i.created_at?.slice(0, 10)}</span>
-              </div>
-              <p className="mt-2 text-gray-700 whitespace-pre-wrap">{i.message}</p>
-              {i.reply ? (
-                <div className="mt-3 p-3 bg-indigo-50 border border-indigo-100 rounded-lg text-indigo-900">
-                  <span className="text-xs font-bold block mb-1">Your reply · {i.replied_at?.slice(0, 10)}</span>
-                  <span className="whitespace-pre-wrap">{i.reply}</span>
-                </div>
-              ) : (
-                <div className="mt-3 flex gap-2">
-                  <input type="text" value={drafts[i.id] || ''} onChange={(e) => setDrafts((d) => ({ ...d, [i.id]: e.target.value }))}
-                    placeholder="Write a short reply..." className="flex-1 px-3 py-2 border border-gray-300 rounded-lg" />
-                  <button onClick={() => reply(i.id)} disabled={!drafts[i.id]}
-                    className="px-3 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-gray-300 text-white rounded-lg flex items-center gap-1 font-semibold">
-                    <Send className="w-4 h-4" /> Reply
-                  </button>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default function TeacherWorkbench({ token, teacherId, onReviewed }) {
-  return (
-    <div className="mt-8 grid grid-cols-1 xl:grid-cols-2 gap-8">
-      <ReviewQueue token={token} onReviewed={onReviewed} />
-      <Inbox token={token} teacherId={teacherId} />
-    </div>
-  );
+export default function TeacherWorkbench({ token, onReviewed }) {
+  return <ReviewQueue token={token} onReviewed={onReviewed} />;
 }

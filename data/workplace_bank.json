@@ -1,0 +1,153 @@
+{
+  "about": "Workplace and interview speaking bank (Linguify, 2026.11). Written for the workplace track from the CEFR Companion Volume (Council of Europe, 2020) scales named under 'competencies'; levels are the intended CEFR level of each Part 1 question. Items are reviewed with tools/research/export_question_review.py like the research-derived bank before they are relied on as evidence.",
+  "version": "workplace-bank-2026.11",
+  "competencies": {
+    "interview": {"label": "Being interviewed", "cefr_scale": "Interviewing and being interviewed"},
+    "experience": {"label": "Describing experience", "cefr_scale": "Sustained monologue: describing experience"},
+    "putting_a_case": {"label": "Putting a case", "cefr_scale": "Sustained monologue: putting a case (e.g. in a debate)"},
+    "meetings": {"label": "Taking part in meetings", "cefr_scale": "Formal discussion (meetings)"},
+    "cooperation": {"label": "Working together on a task", "cefr_scale": "Goal-oriented co-operation"},
+    "information_exchange": {"label": "Exchanging information", "cefr_scale": "Information exchange"}
+  },
+  "part_competencies": {
+    "part_1": ["interview"],
+    "part_2": ["experience"],
+    "part_3": ["meetings", "putting_a_case"]
+  },
+  "part_1": [
+    {"topic": "Introducing yourself", "questions": [
+      {"q": "What is your name and where are you from?", "level": "A2"},
+      {"q": "What do you do at the moment, work or study?", "level": "A2"},
+      {"q": "How would you describe yourself in three words?", "level": "B1"},
+      {"q": "What do people usually say about you when they work with you?", "level": "B1"},
+      {"q": "How has your education prepared you for the kind of work you want to do?", "level": "B2"},
+      {"q": "Which of your experiences best shows the kind of person you are at work, and why?", "level": "C1"}
+    ]},
+    {"topic": "Your studies or training", "questions": [
+      {"q": "What subject did you study, or what are you studying now?", "level": "A2"},
+      {"q": "Why did you choose this subject?", "level": "A2"},
+      {"q": "Which part of your studies did you find most useful?", "level": "B1"},
+      {"q": "What practical skills did you learn during your studies?", "level": "B1"},
+      {"q": "How do you use what you studied in your daily work or plans?", "level": "B2"},
+      {"q": "If you could change one thing about your training, what would it be and why?", "level": "C1"}
+    ]},
+    {"topic": "Your job or work experience", "questions": [
+      {"q": "Do you have a job now, and what is it?", "level": "A2"},
+      {"q": "What do you do on a normal working day?", "level": "A2"},
+      {"q": "What do you enjoy most about your work or your work experience?", "level": "B1"},
+      {"q": "What is the most difficult part of your job, and how do you manage it?", "level": "B1"},
+      {"q": "How has your job changed since you started it?", "level": "B2"},
+      {"q": "What have you learned about yourself from your work experience so far?", "level": "C1"}
+    ]},
+    {"topic": "Career goals", "questions": [
+      {"q": "What kind of job would you like to have?", "level": "A2"},
+      {"q": "Where would you like to work in the future?", "level": "A2"},
+      {"q": "Why are you interested in this kind of work?", "level": "B1"},
+      {"q": "What are you doing now to reach your career goals?", "level": "B1"},
+      {"q": "Where do you see yourself in five years, and what will help you get there?", "level": "B2"},
+      {"q": "How would you balance a good salary against work that you really enjoy?", "level": "C1"}
+    ]},
+    {"topic": "Working with others", "questions": [
+      {"q": "Do you like working in a team or working alone?", "level": "A2"},
+      {"q": "What do you usually do in a group project?", "level": "A2"},
+      {"q": "What makes a good team member, in your experience?", "level": "B1"},
+      {"q": "How do you help a team member who is finding the work difficult?", "level": "B1"},
+      {"q": "How do you usually react when a team member does not agree with your idea?", "level": "B2"},
+      {"q": "How do you build trust with people you have just started working with?", "level": "C1"}
+    ]},
+    {"topic": "Strengths and skills", "questions": [
+      {"q": "What are you good at?", "level": "A2"},
+      {"q": "Which computer programs or tools can you use well?", "level": "A2"},
+      {"q": "What is your greatest strength, and when did you use it?", "level": "B1"},
+      {"q": "Which skill would you most like to improve, and why?", "level": "B1"},
+      {"q": "How do you show an employer that you can learn new skills quickly?", "level": "B2"},
+      {"q": "How do you turn a weakness into something useful in your work?", "level": "C1"}
+    ]},
+    {"topic": "Organising your time", "questions": [
+      {"q": "What time do you usually start your work or studies?", "level": "A2"},
+      {"q": "Do you write a list of things to do each day?", "level": "A2"},
+      {"q": "How do you plan your week when you are very busy?", "level": "B1"},
+      {"q": "What do you do when you have two deadlines on the same day?", "level": "B1"},
+      {"q": "How do you decide which task is the most important?", "level": "B2"},
+      {"q": "How do you keep your work quality high when you have very little time?", "level": "C1"}
+    ]},
+    {"topic": "Learning at work", "questions": [
+      {"q": "How do you like to learn new things?", "level": "A2"},
+      {"q": "Did you learn anything new at work or college last month?", "level": "A2"},
+      {"q": "Who has helped you most to learn your work, and how?", "level": "B1"},
+      {"q": "How do you remember new information from a training session?", "level": "B1"},
+      {"q": "How do you ask for feedback on your work, and what do you do with it?", "level": "B2"},
+      {"q": "How do you keep your skills up to date in a field that changes quickly?", "level": "C1"}
+    ]},
+    {"topic": "Communication at work", "questions": [
+      {"q": "Do you use English at work or in your studies?", "level": "A2"},
+      {"q": "Do you prefer phone calls, emails or messages for work?", "level": "A2"},
+      {"q": "How do you explain your ideas clearly to other people?", "level": "B1"},
+      {"q": "What do you do when you do not understand an instruction?", "level": "B1"},
+      {"q": "How do you change the way you speak with a manager and with a friend?", "level": "B2"},
+      {"q": "How do you give bad news to a customer or a colleague politely?", "level": "C1"}
+    ]},
+    {"topic": "Your chosen field", "questions": [
+      {"q": "What field do you want to work in?", "level": "A2"},
+      {"q": "Do you know anyone who works in this field?", "level": "A2"},
+      {"q": "What do you find interesting about this field?", "level": "B1"},
+      {"q": "What do you think is the most important skill in your field?", "level": "B1"},
+      {"q": "How did you first become interested in this kind of work?", "level": "B2"},
+      {"q": "What would you bring to this field that other people might not?", "level": "C1"}
+    ]}
+  ],
+  "part_2": [
+    {"cue": "Describe a time when you solved a difficult problem at work or in your studies.", "bullets": ["What the problem was", "What you did to solve it", "What the result was"], "closing": "and explain what you learned from this experience.", "competencies": ["experience", "cooperation"]},
+    {"cue": "Describe a project you worked on as part of a team.", "bullets": ["What the project was", "What your part in the team was", "How the team worked together"], "closing": "and explain how the project helped you grow.", "competencies": ["experience", "cooperation"]},
+    {"cue": "Describe a time when you had to finish a task before a tight deadline.", "bullets": ["What the task was", "Why the deadline was difficult", "How you organised your time"], "closing": "and explain what you would do differently next time.", "competencies": ["experience"]},
+    {"cue": "Describe a time when you helped a customer, a client or a classmate with a problem.", "bullets": ["Who the person was", "What problem they had", "What you said and did"], "closing": "and explain how the person felt afterwards.", "competencies": ["experience", "information_exchange"]},
+    {"cue": "Describe a mistake you made at work or in your studies.", "bullets": ["What the mistake was", "How you noticed it", "What you did to correct it"], "closing": "and explain what this experience taught you.", "competencies": ["experience"]},
+    {"cue": "Describe a time when you had to learn a new skill quickly.", "bullets": ["What the skill was", "Why you needed it quickly", "How you learned it"], "closing": "and explain how you use this skill now.", "competencies": ["experience"]},
+    {"cue": "Describe a time when you did not agree with a colleague or a team member.", "bullets": ["What you disagreed about", "How you discussed it", "How the disagreement ended"], "closing": "and explain what you learned about working with others.", "competencies": ["experience", "cooperation"]},
+    {"cue": "Describe an achievement at work or in your studies that you are proud of.", "bullets": ["What you achieved", "What you did to achieve it", "Who helped you"], "closing": "and explain why this achievement matters to you.", "competencies": ["experience"]},
+    {"cue": "Describe a time when you led a group or took responsibility for a task.", "bullets": ["What the task was", "What you did as the leader", "How the others responded"], "closing": "and explain what makes a good leader in your opinion.", "competencies": ["experience", "cooperation"]},
+    {"cue": "Describe a time when you explained something complicated to another person.", "bullets": ["What you explained", "Who you explained it to", "How you made it easy to understand"], "closing": "and explain how you knew they understood.", "competencies": ["experience", "information_exchange"]},
+    {"cue": "Describe a time when you had to change your plans at short notice.", "bullets": ["What your plan was", "Why you had to change it", "What you did instead"], "closing": "and explain how you felt about the change.", "competencies": ["experience"]},
+    {"cue": "Describe a time when you received useful feedback on your work.", "bullets": ["Who gave you the feedback", "What they said", "What you changed after it"], "closing": "and explain why the feedback was useful.", "competencies": ["experience"]},
+    {"cue": "Describe a presentation or a talk you gave at work or in your studies.", "bullets": ["What the topic was", "Who the audience was", "How you prepared for it"], "closing": "and explain how well you think it went.", "competencies": ["experience", "putting_a_case"]},
+    {"cue": "Describe a time when you persuaded someone to accept your idea.", "bullets": ["What your idea was", "Who you needed to persuade", "What you said to persuade them"], "closing": "and explain why you think they agreed.", "competencies": ["experience", "putting_a_case"]}
+  ],
+  "part_3": [
+    {"theme": "Teamwork", "q": "Why do some teams work well together while others do not?", "competencies": ["meetings", "cooperation"]},
+    {"theme": "Teamwork", "q": "How should a team decide who does each part of a project?", "competencies": ["meetings", "cooperation"]},
+    {"theme": "Teamwork", "q": "What should a team leader do when two team members disagree about a decision?", "competencies": ["meetings", "putting_a_case"]},
+    {"theme": "Teamwork", "q": "Is it better for a team to have one strong leader or to share decisions? Why?", "competencies": ["putting_a_case"]},
+    {"theme": "Meetings", "q": "How can a meeting be made shorter without losing important information?", "competencies": ["meetings"]},
+    {"theme": "Meetings", "q": "In a meeting, how would you politely disagree with a more senior colleague?", "competencies": ["meetings", "putting_a_case"]},
+    {"theme": "Meetings", "q": "Why do some people stay silent in meetings, and how could a team change this?", "competencies": ["meetings"]},
+    {"theme": "Meetings", "q": "How would you persuade your team to try a new way of working?", "competencies": ["meetings", "putting_a_case"]},
+    {"theme": "Customer service", "q": "How should a company respond when a customer complains publicly online?", "competencies": ["putting_a_case", "information_exchange"]},
+    {"theme": "Customer service", "q": "Why is it important for staff to listen carefully before answering a customer?", "competencies": ["information_exchange"]},
+    {"theme": "Customer service", "q": "Should employees always follow the rules, or should they sometimes change them to help a customer?", "competencies": ["putting_a_case"]},
+    {"theme": "Customer service", "q": "How can a business find out what its customers really need?", "competencies": ["information_exchange", "meetings"]},
+    {"theme": "Communication at work", "q": "Compare email and face-to-face conversation: which is better for solving problems at work, and why?", "competencies": ["putting_a_case", "information_exchange"]},
+    {"theme": "Communication at work", "q": "How can misunderstandings between colleagues be avoided?", "competencies": ["information_exchange", "cooperation"]},
+    {"theme": "Communication at work", "q": "Why is giving clear instructions an important skill for a manager?", "competencies": ["information_exchange"]},
+    {"theme": "Communication at work", "q": "How should feedback be given so that it helps rather than upsets people?", "competencies": ["meetings", "putting_a_case"]},
+    {"theme": "Remote work", "q": "What are the advantages and disadvantages of working from home?", "competencies": ["putting_a_case"]},
+    {"theme": "Remote work", "q": "How can a team that never meets in person stay well organised?", "competencies": ["cooperation", "meetings"]},
+    {"theme": "Remote work", "q": "Should companies allow employees to choose where they work? Why or why not?", "competencies": ["putting_a_case"]},
+    {"theme": "Training and skills", "q": "Why should employers pay for their staff to keep learning?", "competencies": ["putting_a_case"]},
+    {"theme": "Training and skills", "q": "How important are communication skills compared with technical skills when hiring someone?", "competencies": ["putting_a_case", "meetings"]},
+    {"theme": "Training and skills", "q": "How has technology changed the skills that young workers need?", "competencies": ["putting_a_case"]},
+    {"theme": "Training and skills", "q": "What is the best way for a new employee to learn how a company works?", "competencies": ["information_exchange", "putting_a_case"]},
+    {"theme": "Problem solving", "q": "How should a team deal with a problem that nobody expected?", "competencies": ["cooperation", "meetings"]},
+    {"theme": "Problem solving", "q": "Why is it important to admit a mistake at work quickly?", "competencies": ["putting_a_case"]},
+    {"theme": "Problem solving", "q": "How can a manager encourage staff to suggest new ideas?", "competencies": ["meetings", "putting_a_case"]},
+    {"theme": "Problem solving", "q": "Should decisions at work be based more on data or on experience? Why?", "competencies": ["putting_a_case", "meetings"]},
+    {"theme": "Workplace change", "q": "How should a company explain a big change to its employees?", "competencies": ["information_exchange", "meetings"]},
+    {"theme": "Workplace change", "q": "Why do some people find change at work difficult, and how can they be helped?", "competencies": ["putting_a_case", "cooperation"]},
+    {"theme": "Workplace change", "q": "How will artificial intelligence change the way people work in offices?", "competencies": ["putting_a_case"]},
+    {"theme": "Work and wellbeing", "q": "How can employers help staff to balance work and their personal life?", "competencies": ["putting_a_case"]},
+    {"theme": "Work and wellbeing", "q": "Why do some workplaces have a better atmosphere than others?", "competencies": ["putting_a_case", "cooperation"]},
+    {"theme": "Interviews and hiring", "q": "What should a candidate do to prepare well for a job interview?", "competencies": ["putting_a_case", "information_exchange"]},
+    {"theme": "Interviews and hiring", "q": "How fair is it to judge a candidate from one short interview?", "competencies": ["putting_a_case"]},
+    {"theme": "Interviews and hiring", "q": "Why do employers ask about teamwork and problem solving in interviews?", "competencies": ["putting_a_case", "information_exchange"]},
+    {"theme": "Interviews and hiring", "q": "How should a candidate answer a question when they do not know the answer?", "competencies": ["putting_a_case", "information_exchange"]}
+  ]
+}

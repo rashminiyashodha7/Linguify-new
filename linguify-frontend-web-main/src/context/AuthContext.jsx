@@ -1,45 +1,37 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext } from 'react';
+import { getToken, getUser, saveSession, saveUser, clearSession } from '../utils/session';
 
 const AuthContext = createContext();
 
+// Each browser tab has its own sign-in (utils/session.js): a learner, a teacher and a recruiter can work side by
+// side in different tabs, and signing out in one tab does not sign the others out.
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token'));
-  const [loading, setLoading] = useState(true);
+  const [token, setToken] = useState(() => getToken());
+  const [user, setUser] = useState(() => (getToken() ? getUser() : null));
 
-  useEffect(() => {
-    const savedUser = localStorage.getItem('user');
-    if (savedUser && token) {
-      setUser(JSON.parse(savedUser));
-    }
-    setLoading(false);
-  }, [token]);
-
-  const saveAuthData = (user, token) => {
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(user));
-    setToken(token);
-    setUser(user);
+  const saveAuthData = (nextUser, nextToken) => {
+    saveSession(nextUser, nextToken);
+    setToken(nextToken);
+    setUser(nextUser);
   };
 
   const updateUser = (changes) => {
     const next = { ...(user || {}), ...changes };
-    localStorage.setItem('user', JSON.stringify(next));
+    saveUser(next);
     setUser(next);
   };
 
   const logout = () => {
-    // only the session is removed; the language choice stays on this device
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    // only this tab's session is removed; the language choice stays on this device
+    clearSession();
     setToken(null);
     setUser(null);
     window.location.href = '/login';
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, saveAuthData, updateUser, logout, loading }}>
-      {!loading && children}
+    <AuthContext.Provider value={{ user, token, saveAuthData, updateUser, logout, loading: false }}>
+      {children}
     </AuthContext.Provider>
   );
 };

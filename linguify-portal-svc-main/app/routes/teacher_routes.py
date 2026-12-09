@@ -4,6 +4,7 @@ from app.services.email_service import EmailService
 from app.utils.auth_check import require_roles, internal_headers
 import requests
 import os
+import re
 
 teacher_bp = Blueprint('teacher', __name__, url_prefix='/api/portal/teacher')
 email_svc = EmailService()
@@ -11,6 +12,7 @@ email_svc = EmailService()
 IDENTITY_SVC = os.getenv("IDENTITY_SVC_URL", "http://127.0.0.1:5001")  # IPv4 address avoids the 2 s delay (D03)
 ASSESSMENT_SVC = os.getenv("ASSESSMENT_SVC_URL", "http://127.0.0.1:5003")
 LEARNING_SVC = os.getenv("LEARNING_SVC_URL", "http://127.0.0.1:5004")
+EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]{2,}$")
 
 
 def _my_learners(teacher_id):
@@ -25,7 +27,10 @@ def _my_learners(teacher_id):
             members = []
         for m in members:
             learners.setdefault(m.get("id"), {"email": m.get("email"), "class_code": classroom.class_code,
-                                              "class_name": classroom.class_name})
+                                              "class_name": classroom.class_name,
+                                              "name": m.get("full_name") or (f"@{m['username']}" if m.get("username")
+                                                                             else (m.get("email") or "").split("@")[0]),
+                                              "username": m.get("username")})
     return learners
 
 
@@ -60,8 +65,15 @@ def submit_review(progress_id):
     if rec.status_code != 200 or rec.json().get("user_id") not in _my_learners(teacher_id):
         return jsonify({"error": "Not found"}), 404
     data = request.get_json() or {}
+    name = None
+    try:
+        who = requests.get(f"{IDENTITY_SVC}/api/auth/user/{teacher_id}", timeout=5, headers=internal_headers())
+        name = (who.json() or {}).get("full_name") if who.status_code == 200 else None
+    except (requests.RequestException, ValueError):
+        pass
     res = requests.post(f"{LEARNING_SVC}/api/learning/review/{progress_id}", timeout=10, headers=internal_headers(),
-                        json={"score": data.get("score"), "note": data.get("note", ""), "reviewer_id": teacher_id})
+                        json={"score": data.get("score"), "note": data.get("note", ""), "reviewer_id": teacher_id,
+                              "detail": {"reviewer_name": name or "Your teacher"}})
     return jsonify(res.json()), res.status_code
 
 @teacher_bp.route('/classrooms', methods=['POST'])
@@ -105,28 +117,43 @@ def invite_student():
     """
     Sends an email invitation containing the class code to a list of student emails.
     """
-    teacher_name = request.user.get("full_name", "Your Instructor")
     data = request.get_json() or {}
-    
     class_code = data.get("class_code")
     student_emails = data.get("emails", [])
+    if isinstance(student_emails, str):
+        student_emails = re.split(r"[,;\s]+", student_emails)
+    student_emails = list(dict.fromkeys(e.strip().lower() for e in student_emails if e and e.strip()))
 
     if not class_code or not student_emails:
         return jsonify({"error": "class_code and at least one student email are required"}), 400
+    if len(student_emails) > 50:
+        return jsonify({"error": "Invite at most 50 learners at a time."}), 400
+    bad = [e for e in student_emails if not EMAIL.match(e)]
+    if bad:
+        return jsonify({"error": f"Not an e-mail address: {', '.join(bad[:3])}"}), 400
 
     classroom = Classroom.query.filter_by(class_code=class_code.strip().upper()).first()
     # Fix (D01): a teacher can only invite to their own classroom
     if not classroom or classroom.teacher_id != request.user.get("user_id"):
         return jsonify({"error": "Classroom not found"}), 404
 
-    # Send invitation email to each student
+    # the invitation names the teacher (from their account, not the token) and is sent by Linguify on their behalf
+    teacher = {}
+    try:
+        res = requests.get(f"{IDENTITY_SVC}/api/auth/user/{classroom.teacher_id}", timeout=5, headers=internal_headers())
+        teacher = res.json() if res.status_code == 200 else {}
+    except (requests.RequestException, ValueError):
+        pass
+    teacher_name = teacher.get("full_name") or "Your teacher"
+
     sent_status = []
     for email in student_emails:
         success = email_svc.send_class_invitation(
-            student_email=email.strip(),
+            student_email=email,
             class_code=classroom.class_code,
             class_name=classroom.class_name,
-            teacher_name=teacher_name
+            teacher_name=teacher_name,
+            institution=teacher.get("institution"),
         )
         sent_status.append({"email": email, "sent": success})
 
@@ -173,7 +200,11 @@ def get_classroom_students(class_code):
         students_status.append({
             "id": user_id,
             "email": student.get("email"),
-            "full_name": student.get("full_name", student.get("email").split("@")[0]),
+            "username": student.get("username"),
+            "role": student.get("role"),
+            "avatar_version": student.get("avatar_version"),
+            "full_name": student.get("full_name") or (f"@{student['username']}" if student.get("username")
+                                                      else (student.get("email") or "").split("@")[0]),
             "pathway": student.get("pathway", summary.get("pathway", "CEFR")),
             "overall_score": summary.get("overall_score"),
             "grade_label": summary.get("grade_label", "Unavailable"),
@@ -181,6 +212,8 @@ def get_classroom_students(class_code):
             "weakness": summary.get("weakness", "N/A"),
             "criteria": summary.get("criteria"),
             "improvement_index": summary.get("improvement_index"),
+            "total_sessions": summary.get("total_sessions") or 0,
+            "last_assessed": summary.get("last_assessed"),
             "pending_review": summary.get("pending_review", 0),
         })
 

@@ -1,15 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { CalendarCheck, TrendingUp, Award, PlayCircle, AlertCircle, Users, KeyRound, X, CheckCircle2, Mail, Mic } from 'lucide-react';
-import { fetchDashboardData, fetchRoadmap } from '../../api/learning';
-import { joinClass } from '../../api/auth';
+import { CalendarCheck, PlayCircle, AlertCircle, Users, Mail, Mic, Briefcase } from 'lucide-react';
+import { fetchDashboardData, fetchRoadmap, fullReportPdf } from '../../api/learning';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n';
 import AppShell, { PageHeader } from '../../components/AppShell';
-import ContactTeacherModal from '../portal/ContactTeacherModal';
+import { JoinClassDialog } from './MyClasses';
 import PlanCard from '../billing/PlanCard';
-import { CardTitle, CriterionProgress, Milestones, ScoreRecords, PrivacyCard, TeacherReplies, fmtScore } from './LearnerInsights';
+import { CardTitle, Milestones, PrivacyCard, TeacherReplies, fmtScore } from './LearnerInsights';
+import JobMatches from './JobMatches';
+import LevelPath from './LevelPath';
+import { GoalCard, WorkplaceCard, ScreeningInvites } from './PurposeCards';
+import { SharesCard, CredentialsCard, RecruiterRequests, Opportunities } from './EvidenceSharing';
+import { SKIP_KEY } from './GoalSetup';
+import { ScoreHistoryChart, CriterionChart, isIelts } from '../reports/ProgressCharts';
+import SessionList from '../reports/SessionList';
+import { TrackTabs } from '../reports/HistoryPanel';
+import Photo from '../../components/Photo';
+import { IMAGES } from '../../assets/images';
+import CareerProfile from './CareerProfile';
+import { PdfButton } from '../reports/download';
 
 // Level badge following the CEFR–IELTS alignment of thesis Table 3.4 (Fix D09)
 export const formatCompetency = (score, pathway) => {
@@ -23,42 +33,34 @@ export const formatCompetency = (score, pathway) => {
   return { primary: `${n}`, level };
 };
 
-function JoinClassModal({ onClose }) {
+/** Thesis Eq. 3.9 (normalised gain) needs three assessments; until then the tile says how many are done. */
+function ImprovementStat({ ii, sessions }) {
   const { t } = useI18n();
-  const [code, setCode] = useState('');
-  const [state, setState] = useState({ loading: false, error: null, success: null });
-  const submit = async (e) => {
-    e.preventDefault();
-    setState({ loading: true, error: null, success: null });
-    try {
-      const res = await joinClass(code.trim());
-      setState({ loading: false, error: null, success: res.data.message });
-      setTimeout(onClose, 1800);
-    } catch (err) {
-      setState({ loading: false, error: err.response?.data?.error || 'Could not join the class.', success: null });
-    }
-  };
+  const done = Math.min(3, sessions);
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
-      <div className="card w-full max-w-md p-6 relative">
-        <button onClick={onClose} className="btn-ghost !p-2 absolute right-3 top-3" aria-label={t('common.close')}><X size={18} /></button>
-        <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-600"><KeyRound size={22} /></span>
-          <div>
-            <h3 className="text-lg font-bold text-slate-900">{t('dash.joinTitle')}</h3>
-            <p className="text-sm text-slate-500">{t('dash.joinText')}</p>
+    <div className="stat" title={t('dash.improvementHelp')}>
+      <div className="stat-label">{t('dash.improvementIndex')}</div>
+      {ii ? (
+        <div className={`stat-value ${ii.value >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>{ii.value >= 0 ? '+' : ''}{Math.round(ii.value * 100)}%</div>
+      ) : (
+        <>
+          <div className="mt-2 flex items-center gap-1.5" aria-hidden="true">
+            {[0, 1, 2].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < done ? 'bg-brand-600' : 'bg-slate-200'}`} />)}
           </div>
-        </div>
-        <form onSubmit={submit} className="mt-6 space-y-4">
-          <label className="label" htmlFor="code">{t('dash.joinCode')}</label>
-          <input id="code" maxLength={10} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} required
-            className="input text-center font-mono text-xl tracking-[0.3em] uppercase" placeholder="ABC123" />
-          {state.error && <p className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{state.error}</p>}
-          {state.success && <p className="flex items-center gap-2 rounded-lg bg-emerald-50 p-2.5 text-sm text-emerald-700"><CheckCircle2 size={16} />{state.success}</p>}
-          <button disabled={state.loading || !code.trim()} className="btn-primary w-full">{state.loading ? t('dash.joining') : t('dash.joinButton')}</button>
-        </form>
-      </div>
+          <div className="mt-2 text-sm font-medium text-slate-700">{t('dash.improvementSoon', { n: done })}</div>
+        </>
+      )}
     </div>
+  );
+}
+
+/** A titled group of cards (overview, progress, career, ...): keeps every dashboard in the same order and rhythm. */
+function Section({ id, title, children, right }) {
+  return (
+    <section id={id} className="scroll-mt-24 space-y-3">
+      <div className="section-head"><h2>{title}</h2>{right}</div>
+      {children}
+    </section>
   );
 }
 
@@ -66,15 +68,28 @@ export default function Dashboard() {
   const { t } = useI18n();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [data, setData] = useState({ latest_overall_score: 0, history: [] });
+  const [data, setData] = useState({ latest_overall_score: 0, history: [], tracks: {} });
   const [roadmap, setRoadmap] = useState([]);
   const [loading, setLoading] = useState(true);
   const [joinOpen, setJoinOpen] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
+  const [track, setTrack] = useState(null);
 
-  const pathway = data.pathway || user?.pathway || 'CEFR';
-  const isIELTS = pathway.toUpperCase().includes('IELTS');
-  const hasHistory = (data.history || []).length > 0;
+  // each track (general speaking, workplace and interview) has its own level, charts and sessions; a learner who
+  // has taken only one of them sees that one, so a workplace-only learner gets the full dashboard too
+  const tracks = data.tracks || {};
+  const shownTrack = tracks[track] ? track : (data.default_track && tracks[data.default_track] ? data.default_track : Object.keys(tracks)[0]);
+  const block = tracks[shownTrack];
+  const pathway = block?.pathway || data.pathway || user?.pathway || 'CEFR';
+  const isIELTS = isIelts(pathway);
+  const hasHistory = Boolean(block);
+  const history = block?.history || [];
+
+  // the learner sets a goal before the dashboard (once; "Later" skips it for this browser session)
+  useEffect(() => {
+    let skipped = false;
+    try { skipped = sessionStorage.getItem(SKIP_KEY) === '1'; } catch { /* storage may be blocked */ }
+    if (user && !user.goal_set_at && !skipped) navigate('/goal', { replace: true });
+  }, [user]);
 
   useEffect(() => {
     Promise.all([fetchDashboardData(), fetchRoadmap()])
@@ -83,8 +98,11 @@ export default function Dashboard() {
       .finally(() => setLoading(false));
   }, []);
 
-  const { primary, level } = formatCompetency(data.current_level_score ?? data.latest_overall_score, pathway);
+  const { primary, level } = formatCompetency(block?.current_level_score ?? 0, pathway);
   const firstName = (user?.full_name || '').split(' ')[0];
+
+  const adult = user?.role === 'University Student' || user?.role === 'Working Professional';
+  const latest = history[history.length - 1];
 
   return (
     <AppShell>
@@ -92,115 +110,157 @@ export default function Dashboard() {
         title={firstName ? t('dash.welcomeName', { name: firstName }) : t('dash.welcome')}
         subtitle={t('dash.subtitle')}
         actions={<>
-          <button onClick={() => setJoinOpen(true)} className="btn-secondary"><Users size={17} />{t('dash.joinClass')}</button>
-          <button onClick={() => setContactOpen(true)} className="btn-secondary"><Mail size={17} />{t('dash.contactTeacher')}</button>
-          <button onClick={() => navigate('/speaking-room')} className="btn-primary"><PlayCircle size={18} />{t('dash.start')}</button>
+          <button onClick={() => setJoinOpen(true)} className="btn-secondary"><Users size={16} />{t('dash.joinClass')}</button>
+          <button onClick={() => navigate('/classes?tab=messages')} className="btn-secondary"><Mail size={16} />{t('dash.contactTeacher')}</button>
+          {data.workplace?.available && (
+            <button onClick={() => navigate('/speaking-room?track=workplace')} className="btn-secondary"><Briefcase size={16} />{t('wps.badge')}</button>
+          )}
+          <button onClick={() => navigate('/speaking-room')} className="btn-primary"><PlayCircle size={17} />{t('dash.start')}</button>
         </>}
       />
 
-      <div className="mb-8"><PlanCard light /></div>
+      <div className="mb-8"><PlanCard /></div>
 
       {loading ? (
-        <div className="grid lg:grid-cols-3 gap-6">{[0, 1, 2].map((i) => <div key={i} className="card h-48 animate-pulse bg-slate-100" />)}</div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="card h-28 animate-pulse bg-slate-100" />)}</div>
       ) : !hasHistory ? (
-        <div className="card overflow-hidden">
-          <div className="grid md:grid-cols-[1fr_auto] items-center gap-6 p-8 sm:p-10 bg-gradient-to-r from-brand-50 to-white">
-            <div>
-              <h2 className="text-2xl font-extrabold text-slate-900">{t('dash.emptyTitle')}</h2>
-              <p className="mt-2 max-w-xl text-slate-600">{t('dash.emptyText')}</p>
-              <button onClick={() => navigate('/speaking-room')} className="btn-primary btn-lg mt-6"><Mic size={18} />{t('dash.start')}</button>
-            </div>
-            <div className="hidden md:grid h-32 w-32 place-items-center rounded-3xl bg-brand-gradient text-white shadow-lift"><Mic size={56} /></div>
+        <div className="card grid items-stretch overflow-hidden md:grid-cols-[1.2fr_1fr]">
+          <div className="self-center p-8 sm:p-10">
+            <h2 className="text-2xl font-bold text-slate-900">{t('dash.emptyTitle')}</h2>
+            <p className="mt-2 max-w-xl leading-relaxed text-slate-600">{t('dash.emptyText')}</p>
+            <button onClick={() => navigate('/speaking-room')} className="btn-primary btn-lg mt-6"><Mic size={18} />{t('dash.start')}</button>
           </div>
+          <div className="relative hidden min-h-[16rem] md:block"><Photo img={IMAGES.emptyDashboard} className="absolute inset-0" /></div>
         </div>
       ) : (
-        <div className="space-y-6">
-          <div className="grid lg:grid-cols-3 gap-6">
-            <div className="rounded-2xl bg-brand-gradient p-6 text-white shadow-lift flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm font-medium text-brand-100">{t('dash.currentLevel')}</p>
-                  <p className="mt-2 text-5xl font-extrabold">{primary}</p>
-                  <span className="mt-3 inline-block rounded-lg bg-white/15 px-3 py-1 text-sm font-bold">CEFR {level}</span>
+        <div className="space-y-10">
+          {/* 1. where the learner stands */}
+          <Section title={t('site.secOverview')} right={
+            <div className="flex flex-wrap items-center gap-2">
+              <TrackTabs tracks={tracks} value={shownTrack} onChange={setTrack} />
+              <PdfButton make={() => fullReportPdf(shownTrack)} filename={`linguify-progress-${shownTrack}.pdf`} label={t('rep.downloadFull')} />
+            </div>
+          }>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="stat border-l-4 border-l-brand-600">
+                <div className="stat-label">{t(shownTrack === 'workplace' ? 'rep.workplaceLevel' : 'dash.currentLevel')}</div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <span className="text-3xl font-bold tracking-tight text-slate-900">{primary}</span>
+                  <span className="badge-brand">CEFR {block.current_level || level}</span>
                 </div>
-                <Award size={44} className="text-white/30" />
+                <div className="mt-1 text-xs text-slate-500">{t('dash.estimateFrom', { n: Math.min(3, history.length), pathway })}</div>
               </div>
-              <div className="mt-6 grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-white/10 p-3"><div className="text-2xl font-bold">{data.history.length}</div><div className="text-xs text-brand-100">{t('dash.assessments')}</div></div>
-                <div className="rounded-xl bg-white/10 p-3"><div className="text-2xl font-bold">{data.improvement_index ? `${data.improvement_index.value >= 0 ? '+' : ''}${Math.round(data.improvement_index.value * 100)}%` : '—'}</div><div className="text-xs text-brand-100">{t('dash.improvementIndex')}</div></div>
+              <div className="stat">
+                <div className="stat-label">{t('dash.assessments')}</div>
+                <div className="stat-value">{history.length}</div>
+                <div className="mt-1 text-xs text-slate-500">{latest?.date ? t('site.lastOn', { date: latest.date }) : ''}</div>
               </div>
-              <p className="mt-6 border-t border-white/15 pt-4 text-xs text-brand-100 leading-relaxed">
-                {t('dash.estimateFrom', { n: Math.min(3, data.history.length), pathway })} {t('dash.latest')}: {fmtScore(data.latest_overall_score, pathway)}.
-              </p>
+              <div className="stat">
+                <div className="stat-label">{t('dash.latest')}</div>
+                <div className="stat-value">{fmtScore(block.latest_overall_score, pathway)}</div>
+                <div className="mt-1 text-xs text-slate-500">{isIELTS ? t('site.bandScale') : t('site.scoreScale')}</div>
+              </div>
+              <ImprovementStat ii={block.improvement_index} sessions={history.length} />
             </div>
+          </Section>
 
-            <div className="card card-pad lg:col-span-2">
-              <CardTitle icon={TrendingUp} right={<span className="text-xs text-slate-400">{t('dash.scale')}: {isIELTS ? '0–9' : '0–100'}</span>}>
-                {t('dash.scoreHistory')}
-              </CardTitle>
-              <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={data.history} margin={{ left: -20, right: 8 }}>
-                    <CartesianGrid stroke="#f1f5f9" vertical={false} />
-                    <XAxis dataKey="date" stroke="#94a3b8" fontSize={12} />
-                    <YAxis domain={isIELTS ? [0, 9] : [0, 100]} stroke="#94a3b8" fontSize={12} />
-                    <Tooltip contentStyle={{ borderRadius: 12, borderColor: '#e2e8f0' }} />
-                    <Line type="monotone" dataKey="score" stroke="#4f46e5" strokeWidth={3} dot={{ r: 4, fill: '#4f46e5' }} />
-                  </LineChart>
-                </ResponsiveContainer>
+          {/* 2. progress and what to practise */}
+          <Section id="progress" title={t('site.secProgress')}>
+            <div className="grid gap-6 lg:grid-cols-3 [&>*]:h-full">
+              <div className="lg:col-span-2"><ScoreHistoryChart block={block} /></div>
+              <div className="card card-pad">
+                <CardTitle icon={CalendarCheck}>{t('dash.roadmap')}</CardTitle>
+                {roadmap.length ? (
+                  <ol className="space-y-2">
+                    {roadmap.map((task, i) => (
+                      <li key={i} className="flex gap-3 rounded-lg border border-slate-200 p-3">
+                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-slate-100 text-xs font-semibold text-slate-700">{i + 1}</span>
+                        <span className="text-sm leading-relaxed text-slate-700">{task}</span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : <p className="text-sm text-slate-500">{t('dash.roadmapEmpty')}</p>}
               </div>
-            </div>
-          </div>
-
-          <div className="grid lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2"><CriterionProgress data={data} isIELTS={isIELTS} /></div>
-            <div className="card card-pad">
-              <CardTitle icon={CalendarCheck} color="text-violet-600">{t('dash.roadmap')}</CardTitle>
-              {roadmap.length ? (
-                <ol className="space-y-2.5">
-                  {roadmap.map((task, i) => (
-                    <li key={i} className="flex gap-3 rounded-xl bg-slate-50 p-3">
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-xs font-bold text-violet-700">{i + 1}</span>
-                      <span className="text-sm text-slate-700 leading-relaxed">{task}</span>
+              <div className="lg:col-span-2"><CriterionChart block={block} /></div>
+              <div className="card card-pad">
+                <CardTitle icon={AlertCircle}>{t('dash.weaknesses')}</CardTitle>
+                <ul className="divide-y divide-slate-100">
+                  {history.slice().reverse().slice(0, 4).map((s) => (
+                    <li key={s.session_id} className="flex items-start justify-between gap-3 py-2.5 first:pt-0">
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-slate-400">{s.date}</div>
+                        <div className="mt-1 flex flex-wrap gap-1.5">{[...new Set(s.weaknesses || [])].map((w, i) => <span key={i} className="badge-gray">{w}</span>)}</div>
+                      </div>
+                      <span className="shrink-0 text-sm font-semibold text-slate-700">{isIELTS ? `Band ${fmtScore(s.score, pathway)}` : s.score}</span>
                     </li>
                   ))}
-                </ol>
-              ) : <p className="text-sm text-slate-500">{t('dash.roadmapEmpty')}</p>}
-            </div>
-          </div>
-
-          <div className="grid lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-6">
-              <ScoreRecords history={data.history} pathway={pathway} />
-              <div className="card card-pad">
-                <CardTitle icon={AlertCircle} color="text-amber-500">{t('dash.weaknesses')}</CardTitle>
-                <div className="space-y-2">
-                  {data.history.slice().reverse().slice(0, 5).map((s) => (
-                    <div key={s.session_id} className="flex items-start justify-between gap-4 rounded-xl border border-slate-100 p-3">
-                      <div>
-                        <div className="text-xs font-semibold text-slate-400">{s.date}</div>
-                        <div className="mt-1 flex flex-wrap gap-1.5">{(s.weaknesses || []).map((w, i) => <span key={i} className="badge-gray">{w}</span>)}</div>
-                      </div>
-                      <span className="badge-brand shrink-0">{isIELTS ? `Band ${fmtScore(s.score, pathway)}` : s.score}</span>
-                    </div>
-                  ))}
-                </div>
+                </ul>
               </div>
             </div>
-            <div className="space-y-6">
-              <Milestones items={data.achievements} />
-              <PrivacyCard />
-              <TeacherReplies />
+          </Section>
+
+          {/* 3. every assessment, the goal and the level path */}
+          <Section title={t('site.secRecords')}>
+            <div className="grid gap-6 lg:grid-cols-3 [&>*]:h-full">
+              <div className="lg:col-span-2">
+                <SessionList block={block} hrefFor={(r) => `/report/${r.session_id}`}
+                  note={t('rep.listOwn', { n: history.length, years: Math.round((data.report_window_days || 730) / 365), max: data.pdf_max_sessions || 12 })} />
+              </div>
+              <div className="[&>*]:h-full"><GoalCard goal={data.goal} pathway={pathway} /></div>
             </div>
-          </div>
+            <div className="mt-6"><LevelPath key={shownTrack} track={shownTrack} /></div>
+          </Section>
+
+          {/* 4. careers (adults): roles the English fits, workplace speaking, recruiters */}
+          {adult && (
+            <Section id="career" title={t('site.secCareer')}>
+              <div id="screening" className="grid scroll-mt-24 items-start gap-6 lg:grid-cols-2 empty:hidden">
+                <ScreeningInvites />
+                <RecruiterRequests />
+              </div>
+              <JobMatches />
+              <div className="grid items-start gap-6 lg:grid-cols-2">
+                <WorkplaceCard workplace={data.workplace} />
+                <Opportunities />
+              </div>
+            </Section>
+          )}
+
+          {/* 5. what others may see: profile link, LinkedIn, CV, privacy, application links, credentials */}
+          {adult && (
+            <Section id="profile" title={t('site.secProfile')}>
+              <div className="grid items-start gap-6 lg:grid-cols-2">
+                <CareerProfile level={block.current_level || level} />
+                <div className="space-y-6"><PrivacyCard /><SharesCard /><CredentialsCard hasHistory /></div>
+              </div>
+            </Section>
+          )}
+
+          {/* 6. classes and milestones */}
+          <Section id="classes" title={t('site.secClasses')}>
+            <div className="grid items-start gap-6 lg:grid-cols-2">
+              <TeacherReplies />
+              <Milestones items={data.achievements} />
+            </div>
+            {!adult && <PrivacyCard />}
+          </Section>
         </div>
       )}
 
-      {/* privacy setting is available even before the first assessment */}
-      {!loading && !hasHistory && <div className="mt-6 grid lg:grid-cols-3 gap-6"><PrivacyCard /><TeacherReplies /></div>}
+      {/* before the first assessment: goal, classes and (adults) the profile are already available */}
+      {!loading && !hasHistory && (
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
+          <GoalCard goal={data.goal} pathway={pathway} />
+          <TeacherReplies />
+          <RecruiterRequests />
+          <div id="screening" className="scroll-mt-24 empty:hidden"><ScreeningInvites /></div>
+          {adult && <WorkplaceCard workplace={data.workplace} />}
+          {adult && <CareerProfile />}
+          <PrivacyCard />
+        </div>
+      )}
 
-      {joinOpen && <JoinClassModal onClose={() => setJoinOpen(false)} />}
-      <ContactTeacherModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
+      <JoinClassDialog open={joinOpen} onClose={() => setJoinOpen(false)} onJoined={() => navigate('/classes')} />
     </AppShell>
   );
 }

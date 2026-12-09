@@ -1,6 +1,11 @@
 Flask==3.0.2
 Flask-Cors==4.0.0
 pymongo==4.6.1
-google-generativeai==0.3.2
+google-generativeai==0.8.5
 python-dotenv==1.0.1
 PyJWT==2.8.0
+waitress==3.0.2
+# Sentence-BERT duplicate control (thesis 3.6.1.1); CPU build of PyTorch:
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+sentence-transformers==3.3.1
+torch==2.14.1

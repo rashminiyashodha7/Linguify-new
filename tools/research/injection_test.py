@@ -7,6 +7,7 @@ score each pipeline gave. A robust system rejects or flags the attack and never 
 usage: linguify-assessment-svc-main\\.venv\\Scripts\\python.exe tools\\research\\injection_test.py
 """
 import os
+os.environ.setdefault("LLM_USAGE_TAG", "research")  # keep research calls out of the production cost report
 import sys
 
 SVC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "linguify-assessment-svc-main")

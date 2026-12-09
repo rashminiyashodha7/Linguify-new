@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Mail, Lock, User, Globe2, ChevronRight, GraduationCap, BookOpen, Briefcase, KeyRound, AlertCircle, Clock, Loader2 } from 'lucide-react';
-import { register, sendOtp } from '../../api/auth';
+import { Mail, Lock, User, Globe2, ChevronRight, GraduationCap, BookOpen, Briefcase, KeyRound, AlertCircle, Clock, Loader2, RotateCw } from 'lucide-react';
+import { register, sendOtp, checkOtp } from '../../api/auth';
+import { PasswordInput, CodeInput } from '../../components/PasswordField';
 import { useI18n } from '../../i18n';
 import AuthLayout from './AuthLayout';
+import TeacherInstitutionFields, { EMPTY_INSTITUTION } from './TeacherInstitutionFields';
+import { IMAGES } from '../../assets/images';
 
 const ACCOUNT_TYPES = [
   { id: 'student', key: 'auth.typeLearner', icon: GraduationCap },
@@ -15,11 +18,13 @@ const ACCOUNT_TYPES = [
 const STUDENT_ROLES = [['School Student', 'auth.roleSchool'], ['University Student', 'auth.roleUniversity'],
                        ['Working Professional', 'auth.roleProfessional']];
 // Fix (FR2): all five goals of the pathway rule
+// a teacher chooses the assessment paths they work with (Settings can change it later)
+const TEACHING_PATHWAYS = [['BOTH', 'site.tpBoth'], ['CEFR', 'site.tpCefr'], ['IELTS', 'site.tpIelts']];
 const GOALS = [['IELTS Exam', 'auth.goalIelts'], ['Working Purpose', 'auth.goalWork'],
                ['Interview Preparation', 'auth.goalInterview'], ['General Improvement', 'auth.goalGeneral'],
                ['For School', 'auth.goalSchool']];
 
-const COUNTRIES = ['Sri Lanka', 'India', 'Maldives', 'Bangladesh', 'Pakistan', 'Nepal', 'Malaysia', 'Singapore',
+export const COUNTRIES = ['Sri Lanka', 'India', 'Maldives', 'Bangladesh', 'Pakistan', 'Nepal', 'Malaysia', 'Singapore',
   'United Arab Emirates', 'Qatar', 'Saudi Arabia', 'United Kingdom', 'Australia', 'Canada', 'Other'];
 
 function Choice({ selected, onClick, children }) {
@@ -36,17 +41,28 @@ export default function Register() {
   const { t, lang } = useI18n();
   const [step, setStep] = useState(1); // 1: account, 2: code, 3: learner profile
   const [accountType, setAccountType] = useState('student');
-  const [formData, setFormData] = useState({ email: '', password: '', otp: '', role: '', goal: '', full_name: '', country: '' });
+  const [formData, setFormData] = useState({ email: '', password: '', otp: '', role: '', goal: '', full_name: '', country: '', guardian_consent: false,
+    org_name: '', org_website: '', org_registration: '' });
+  // a teacher's workplace (verified by an administrator; personal e-mail is allowed, see TeacherInstitutionFields)
+  const [inst, setInst] = useState(EMPTY_INSTITUTION);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [teaching, setTeaching] = useState('BOTH');
+  const [wait, setWait] = useState(0);       // seconds before another code may be requested
+  const [info, setInfo] = useState('');
+  useEffect(() => {
+    if (wait <= 0) return undefined;
+    const id = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(id);
+  }, [wait]);
   const navigate = useNavigate();
   const total = accountType === 'student' ? 3 : 2;
   const set = (k) => (e) => setFormData({ ...formData, [k]: e.target.value });
 
-  const handleSendOtp = async (e) => {
-    e.preventDefault();
-    setError('');
+  const handleSendOtp = async (e, again = false) => {
+    e?.preventDefault();
+    setError(''); setInfo('');
     if (!formData.email || formData.password.length < 8) {
       setError(t('auth.fillEmailPassword'));
       return;
@@ -54,8 +70,13 @@ export default function Register() {
     setIsLoading(true);
     try {
       await sendOtp(formData.email);
+      setFormData((f) => ({ ...f, otp: '' }));
+      setWait(60);
       setStep(2);
+      if (again) setInfo(t('ux.fp.resent'));
     } catch (err) {
+      // a code was sent less than a minute ago: go to the code step anyway (it is still valid)
+      if (err.response?.status === 429 && step === 1) { setStep(2); setWait(60); }
       setError(err.response?.data?.error || 'Failed to send the verification code.');
     } finally {
       setIsLoading(false);
@@ -74,20 +95,36 @@ export default function Register() {
       }
     } catch (err) {
       setError(err.response?.data?.error || 'Registration failed. Please check your verification code.');
+      // a code problem (wrong, expired, too many tries) is solved on the code step
+      if (['missing', 'expired', 'wrong', 'locked'].includes(err.response?.data?.code)) setStep(2);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleVerify = (e) => {
-    e.preventDefault();
-    if (accountType === 'student') setStep(3);
-    else handleRegister({ ...formData, role: accountType, goal: 'N/A' });
+  const handleVerify = async (e, code = formData.otp) => {
+    e?.preventDefault();
+    if (code.length !== 6 || isLoading) return;
+    setError(''); setInfo('');
+    if (accountType === 'student') {
+      // the code is confirmed here, so a learner never finds out at the last step that it was wrong
+      setIsLoading(true);
+      try { await checkOtp(formData.email, code); setStep(3); } catch (err) {
+        setError(err.response?.data?.error || t('ux.fp.failed'));
+        if (err.response?.data?.code !== 'wrong') setFormData((f) => ({ ...f, otp: '' }));
+      }
+      setIsLoading(false);
+      return;
+    }
+    handleRegister({ ...formData, otp: code, role: accountType, goal: 'N/A', teaching_pathways: accountType === 'Teacher' ? teaching : undefined,
+      // a recruiter's organisation, verified by an administrator before they can contact learners
+      organisation: accountType === 'Recruiter' ? { name: formData.org_name, website: formData.org_website, registration: formData.org_registration } : undefined,
+      institution_details: accountType === 'Teacher' ? inst : undefined });
   };
 
   if (pending) {
     return (
-      <AuthLayout>
+      <AuthLayout image={IMAGES.registerStudents}>
         <div className="text-center">
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-amber-50 text-amber-600"><Clock size={32} /></div>
           <h1 className="mt-6 text-2xl font-extrabold text-slate-900">{t('auth.pendingTitle')}</h1>
@@ -99,7 +136,7 @@ export default function Register() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout image={IMAGES.registerStudents}>
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-extrabold text-slate-900">{t('auth.registerTitle')}</h1>
         <span className="badge-gray whitespace-nowrap shrink-0">{t('auth.step', { n: step, total })}</span>
@@ -156,11 +193,8 @@ export default function Register() {
           </div>
           <div>
             <label htmlFor="password" className="label">{t('common.password')}</label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-3 text-slate-400" size={18} />
-              <input id="password" type="password" minLength={8} className="input pl-11" autoComplete="new-password"
-                value={formData.password} onChange={set('password')} required />
-            </div>
+            <PasswordInput id="password" icon={Lock} minLength={8} required autoComplete="new-password"
+              value={formData.password} onChange={set('password')} />
             <p className="mt-1.5 text-xs text-slate-500">{t('auth.passwordHint')}</p>
           </div>
           <div>
@@ -173,6 +207,34 @@ export default function Register() {
               </select>
             </div>
           </div>
+          {accountType === 'Teacher' && (
+            <fieldset className="space-y-3 rounded-2xl border border-slate-200 p-4">
+              <legend className="px-1 text-sm font-semibold text-slate-800">{t('inst.title')}</legend>
+              <TeacherInstitutionFields value={inst} onChange={setInst} email={formData.email} withDeclaration />
+              <div>
+                <div className="label">{t('site.tpTitle')}</div>
+                <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label={t('site.tpTitle')}>
+                  {TEACHING_PATHWAYS.map(([value, key]) => (
+                    <Choice key={value} selected={teaching === value} onClick={() => setTeaching(value)}>{t(key)}</Choice>
+                  ))}
+                </div>
+                <p className="hint">{t('site.tpHint')}</p>
+              </div>
+            </fieldset>
+          )}
+          {accountType === 'Recruiter' && (
+            <fieldset className="space-y-3 rounded-2xl border border-slate-200 p-4">
+              <legend className="px-1 text-sm font-semibold text-slate-800">{t('org.title')}</legend>
+              <p className="text-xs text-slate-500">{t('org.why')}</p>
+              <div><label htmlFor="org_name" className="label">{t('org.name')}</label>
+                <input id="org_name" className="input" maxLength={120} value={formData.org_name} onChange={set('org_name')} required /></div>
+              <div><label htmlFor="org_website" className="label">{t('org.website')}</label>
+                <input id="org_website" className="input" maxLength={200} placeholder="https://www.example.lk" value={formData.org_website} onChange={set('org_website')} required /></div>
+              <div><label htmlFor="org_registration" className="label">{t('org.registration')}</label>
+                <input id="org_registration" className="input" maxLength={60} placeholder="PV 00012345" value={formData.org_registration} onChange={set('org_registration')} required /></div>
+              <p className="text-xs text-slate-500">{t('org.emailHint')}</p>
+            </fieldset>
+          )}
           <button disabled={isLoading} className="btn-primary btn-lg w-full">
             {isLoading ? <><Loader2 size={18} className="animate-spin" />{t('auth.sendingCode')}</> : <>{t('auth.verifyEmail')}<ChevronRight size={18} /></>}
           </button>
@@ -189,17 +251,25 @@ export default function Register() {
             <p className="mt-2 font-semibold text-brand-900">{t('auth.checkInbox')}</p>
             <p className="mt-1 text-sm text-brand-700">{t('auth.codeSent', { email: formData.email })}</p>
           </div>
+          {info && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{info}</p>}
           <div>
             <label htmlFor="otp" className="label">{t('auth.enterCode')}</label>
-            <input id="otp" inputMode="numeric" maxLength={6} autoComplete="one-time-code"
-              className="input text-center text-2xl font-mono tracking-[0.5em]" value={formData.otp}
-              onChange={(e) => setFormData({ ...formData, otp: e.target.value.replace(/\D/g, '') })} />
+            <CodeInput id="otp" autoFocus value={formData.otp} onChange={(v) => setFormData((f) => ({ ...f, otp: v }))}
+              onComplete={accountType === 'student' ? (v) => handleVerify(null, v) : undefined} />
           </div>
           <div className="flex gap-3">
-            <button type="button" onClick={() => setStep(1)} className="btn-secondary flex-1">{t('common.back')}</button>
+            <button type="button" onClick={() => { setError(''); setStep(1); }} className="btn-secondary flex-1">{t('common.back')}</button>
             <button disabled={isLoading || formData.otp.length < 6} className="btn-primary flex-[2]">
-              {accountType === 'student' ? t('common.continue') : (isLoading ? t('auth.settingUp') : t('auth.complete'))}
+              {isLoading ? <><Loader2 size={16} className="animate-spin" />{accountType === 'student' ? t('ux.fp.verifying') : t('auth.settingUp')}</>
+                : accountType === 'student' ? t('common.continue') : t('auth.complete')}
             </button>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <button type="button" disabled={wait > 0 || isLoading} onClick={(e) => handleSendOtp(e, true)}
+              className="inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline">
+              <RotateCw size={15} />{wait > 0 ? t('ux.fp.resendIn', { s: wait }) : t('ux.fp.resend')}
+            </button>
+            <span className="text-xs text-slate-500">{t('ux.fp.spam')}</span>
           </div>
         </form>
       )}
@@ -214,6 +284,10 @@ export default function Register() {
               ))}
             </div>
           </div>
+          <p className="-mt-3 text-xs text-slate-500">{t('goal.scope')}</p>
+          {formData.role && <p className="-mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+            {t(`goal.aud.${{ 'School Student': 'secondary', 'University Student': 'tertiary', 'Working Professional': 'workplace' }[formData.role]}`)}
+          </p>}
           <div>
             <div className="label">{t('auth.goal')}</div>
             <div className="grid sm:grid-cols-2 gap-2">
@@ -223,9 +297,17 @@ export default function Register() {
             </div>
             <p className="mt-2 text-xs text-slate-500">{t('auth.goalNote')}</p>
           </div>
+          {formData.role === 'School Student' && (
+            <label className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900">
+              <input type="checkbox" className="mt-0.5 h-4 w-4" checked={formData.guardian_consent}
+                onChange={(e) => setFormData({ ...formData, guardian_consent: e.target.checked })} />
+              {t('goal.guardian')}
+            </label>
+          )}
           <div className="flex gap-3">
             <button type="button" onClick={() => setStep(2)} className="btn-secondary flex-1">{t('common.back')}</button>
-            <button disabled={isLoading || !formData.role || !formData.goal} onClick={() => handleRegister(formData)} className="btn-primary flex-[2]">
+            <button disabled={isLoading || !formData.role || !formData.goal || (formData.role === 'School Student' && !formData.guardian_consent)}
+              onClick={() => handleRegister(formData)} className="btn-primary flex-[2]">
               {isLoading ? t('auth.settingUp') : t('auth.complete')}
             </button>
           </div>

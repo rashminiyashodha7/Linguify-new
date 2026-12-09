@@ -19,7 +19,7 @@ class SyntaxAgent:
         """
         # low temperature for repeatable analysis (Experiment E2 showed run-to-run variation)
         try:
-            return json.dumps(generate_json(prompt))
+            return json.dumps(generate_json(prompt, role="syntax"))
         except Exception as e:
             print(f"Syntax Agent Error: {e}")
             return json.dumps({"grammar": "not available", "vocabulary": "not available", "errors": []})

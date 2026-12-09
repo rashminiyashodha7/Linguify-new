@@ -38,6 +38,14 @@ def institution_cover(user_id, now=None):
     return None
 
 
+def pilot_no_limits():
+    """Pilot period (portal .env PILOT_NO_LIMITS=true): plans, prices and upgrade buttons work as usual (payments in
+    demonstration mode), but no allowance blocks anyone: learners take as many assessments as they like and
+    recruiters open and screen as many candidates as they need. Every use is still recorded, so the pilot can be
+    measured. Set it to false and restart to apply the plan allowances."""
+    return os.getenv("PILOT_NO_LIMITS", "false").strip().lower() in ("1", "true", "yes", "on")
+
+
 def entitlement(user_id, role, now=None):
     now = now or datetime.utcnow()
     audience = audience_of(role)
@@ -66,6 +74,7 @@ def entitlement(user_id, role, now=None):
         "limits": limits, "used": used,
         "remaining": {k: (None if v is None else max(0, v - used[k])) for k, v in limits.items()},
         "renews_or_ends": ends.isoformat() if ends else None, "window_start": window_start.isoformat(),
+        "pilot": pilot_no_limits(),
     }
 
 
@@ -79,7 +88,7 @@ def consume(user_id, role, kind, ref=None):
             UsageEvent.created_at >= datetime.fromisoformat(ent["window_start"])).first():
         return True, ent
     remaining = ent["remaining"][kind]
-    if remaining is not None and remaining <= 0:
+    if remaining is not None and remaining <= 0 and not ent.get("pilot"):
         return False, ent
     db.session.add(UsageEvent(user_id=user_id, kind=kind, ref=ref))
     db.session.commit()

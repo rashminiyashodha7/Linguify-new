@@ -4,7 +4,7 @@ const BASE_URL = `${import.meta.env.VITE_PORTAL_SVC_URL || 'http://127.0.0.1:500
 
 export const fetchPlans = () => api.get(`${BASE_URL}/plans`);
 export const fetchMyPlan = () => api.get(`${BASE_URL}/me`);
-export const startCheckout = (planCode, seats, email) => api.post(`${BASE_URL}/checkout`, { plan_code: planCode, seats, email });
+export const startCheckout = (planCode, seats, email, currency = 'LKR') => api.post(`${BASE_URL}/checkout`, { plan_code: planCode, seats, email, currency });
 export const fetchOrder = (orderId) => api.get(`${BASE_URL}/order/${orderId}`);
 export const completeDemoOrder = (orderId) => api.post(`${BASE_URL}/dev/complete/${orderId}`);
 

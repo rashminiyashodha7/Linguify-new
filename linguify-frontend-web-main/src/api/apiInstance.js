@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getToken, clearSession } from '../utils/session';
 
 const api = axios.create({
   timeout: 30000, // 30s for AI processing
@@ -7,7 +8,7 @@ const api = axios.create({
 // Request Interceptor: Attach JWT from LocalStorage
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const token = getToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -16,28 +17,18 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response Interceptor: Handle 401 Unauthorized globally
-// api.interceptors.response.use(
-//   (response) => response,
-//   (error) => {
-//     if (error.response?.status === 401) {
-//       localStorage.clear();
-//       window.location.href = '/login';
-//     }
-//     return Promise.reject(error);
-//   }
-// );
-
+// A rejected sign-in token (signed out everywhere, password changed, account suspended or expired) ends the
+// session on this device: the user is sent to sign in again with an explanation
 api.interceptors.response.use(
-    (response) => response,
-    (error) => {
-      if (error.response?.status === 401) {
-        console.error("Unauthorized call to:", error.config.url); // See which service is failing
-        // localStorage.clear(); // Comment this out temporarily during debugging
-        // window.location.href = '/login'; 
-      }
-      return Promise.reject(error);
+  (response) => response,
+  (error) => {
+    const url = error.config?.url || '';
+    if (error.response?.status === 401 && getToken() && !url.includes('/login')) {
+      clearSession();
+      if (!window.location.pathname.startsWith('/login')) window.location.href = '/login?session=ended';
     }
-  );
+    return Promise.reject(error);
+  }
+);
 
 export default api;

@@ -1,0 +1,35 @@
+{
+  "about": "Can-do statements of spoken workplace tasks for the recruiter's requirement builder. Each statement belongs to one of the six CEFR Companion Volume (Council of Europe, 2020) speaking scales Linguify assesses and is pitched at one level. They are job-task statements written for this project and adapted from the level progression of those scales; they are not the Council of Europe's descriptor wording. A role needs, on each scale, the highest level among the statements the recruiter chooses (descriptor-based standard setting: Cizek & Bunch, 2007).",
+  "version": "role-descriptors-2026.11",
+  "descriptors": [
+    {"id": "int_a2", "scale": "interview", "level": "A2", "text": "Answer simple questions about their own background, work and availability in an interview"},
+    {"id": "int_b1", "scale": "interview", "level": "B1", "text": "Answer routine interview questions about their experience, giving some reasons"},
+    {"id": "int_b2", "scale": "interview", "level": "B2", "text": "Expand on interview answers with examples, reasons and results, and handle follow-up questions"},
+    {"id": "int_c1", "scale": "interview", "level": "C1", "text": "Take part fluently in a demanding interview, developing answers and dealing with challenging questions"},
+
+    {"id": "exp_a2", "scale": "experience", "level": "A2", "text": "Describe past work tasks and daily routines in simple terms"},
+    {"id": "exp_b1", "scale": "experience", "level": "B1", "text": "Describe a work experience in sequence, saying what happened and why"},
+    {"id": "exp_b2", "scale": "experience", "level": "B2", "text": "Describe a past project in detail: the situation, what they did, problems and results"},
+    {"id": "exp_c1", "scale": "experience", "level": "C1", "text": "Give clear, detailed accounts of complex work experiences, drawing conclusions"},
+
+    {"id": "inf_a2", "scale": "information_exchange", "level": "A2", "text": "Give and ask for simple information such as times, prices, quantities and directions"},
+    {"id": "inf_b1", "scale": "information_exchange", "level": "B1", "text": "Exchange and check factual information with a customer or colleague on familiar matters"},
+    {"id": "inf_b2", "scale": "information_exchange", "level": "B2", "text": "Explain a procedure, policy or problem to a customer and answer their follow-up questions"},
+    {"id": "inf_b2b", "scale": "information_exchange", "level": "B2", "text": "Handle a customer complaint by phone: find out the problem, explain options and agree next steps"},
+    {"id": "inf_c1", "scale": "information_exchange", "level": "C1", "text": "Handle complex or sensitive enquiries precisely, with detailed and accurate information"},
+
+    {"id": "mtg_b1", "scale": "meetings", "level": "B1", "text": "Follow a routine team meeting and contribute simple points when asked"},
+    {"id": "mtg_b2", "scale": "meetings", "level": "B2", "text": "Take an active part in team meetings: give and justify opinions, respond to others"},
+    {"id": "mtg_c1", "scale": "meetings", "level": "C1", "text": "Take part in formal meetings with senior staff or clients, arguing a position persuasively"},
+    {"id": "mtg_c2", "scale": "meetings", "level": "C2", "text": "Lead or negotiate in high-stakes formal discussions with complete precision"},
+
+    {"id": "case_b1", "scale": "putting_a_case", "level": "B1", "text": "Give brief reasons and explanations for a suggestion or plan"},
+    {"id": "case_b2", "scale": "putting_a_case", "level": "B2", "text": "Present a clear argument for a proposal, with supporting points and examples"},
+    {"id": "case_c1", "scale": "putting_a_case", "level": "C1", "text": "Present a complex case to decision-makers and handle objections and questions"},
+
+    {"id": "coop_a2", "scale": "cooperation", "level": "A2", "text": "Work with colleagues on a simple routine task, saying what needs to be done"},
+    {"id": "coop_b1", "scale": "cooperation", "level": "B1", "text": "Work with colleagues on a task, agreeing what to do next and checking progress"},
+    {"id": "coop_b2", "scale": "cooperation", "level": "B2", "text": "Coordinate a task with a team, explaining problems and agreeing solutions"},
+    {"id": "coop_c1", "scale": "cooperation", "level": "C1", "text": "Coordinate complex work across teams, resolving disagreements diplomatically"}
+  ]
+}

@@ -1,0 +1,307 @@
+{
+ "version": "job-fit-2026.12",
+ "chosen": "gradient_boosting",
+ "equivalent_by_cv": [
+  "random_forest",
+  "gradient_boosting"
+ ],
+ "threshold": 0.4,
+ "cross_validation": {
+  "logistic_regression": {
+   "f1_mean": 0.8199,
+   "f1_sd": 0.0063,
+   "roc_auc_mean": 0.9592,
+   "roc_auc_sd": 0.0019
+  },
+  "random_forest": {
+   "f1_mean": 0.8822,
+   "f1_sd": 0.0061,
+   "roc_auc_mean": 0.9835,
+   "roc_auc_sd": 0.002
+  },
+  "gradient_boosting": {
+   "f1_mean": 0.8804,
+   "f1_sd": 0.0045,
+   "roc_auc_mean": 0.9831,
+   "roc_auc_sd": 0.0021
+  }
+ },
+ "test": {
+  "logistic_regression": {
+   "threshold": 0.38,
+   "accuracy": 0.9255,
+   "precision": 0.8233,
+   "recall": 0.9142,
+   "f1": 0.8664,
+   "roc_auc": 0.9566,
+   "pr_auc": 0.7556,
+   "brier": 0.0746,
+   "ece": 0.0999,
+   "confusion": {
+    "tn": 7156,
+    "fp": 542,
+    "fn": 237,
+    "tp": 2525
+   },
+   "n": 10460,
+   "positives": 2762,
+   "model_bytes": 1458
+  },
+  "random_forest": {
+   "threshold": 0.42,
+   "accuracy": 0.9356,
+   "precision": 0.8508,
+   "recall": 0.9167,
+   "f1": 0.8825,
+   "roc_auc": 0.9807,
+   "pr_auc": 0.9466,
+   "brier": 0.0451,
+   "ece": 0.0083,
+   "confusion": {
+    "tn": 7254,
+    "fp": 444,
+    "fn": 230,
+    "tp": 2532
+   },
+   "n": 10460,
+   "positives": 2762,
+   "model_bytes": 39031157
+  },
+  "gradient_boosting": {
+   "threshold": 0.4,
+   "accuracy": 0.9355,
+   "precision": 0.8534,
+   "recall": 0.9124,
+   "f1": 0.8819,
+   "roc_auc": 0.9797,
+   "pr_auc": 0.9396,
+   "brier": 0.0481,
+   "ece": 0.022,
+   "confusion": {
+    "tn": 7265,
+    "fp": 433,
+    "fn": 242,
+    "tp": 2520
+   },
+   "n": 10460,
+   "positives": 2762,
+   "model_bytes": 1442513
+  },
+  "rule_baseline": {
+   "threshold": 0.5,
+   "accuracy": 0.9164,
+   "precision": 0.7995,
+   "recall": 0.9124,
+   "f1": 0.8522,
+   "roc_auc": 0.9151,
+   "pr_auc": 0.7526,
+   "brier": 0.0836,
+   "ece": 0.0836,
+   "confusion": {
+    "tn": 7066,
+    "fp": 632,
+    "fn": 242,
+    "tp": 2520
+   },
+   "n": 10460,
+   "positives": 2762,
+   "description": "measured overall level meets the tier and is < 2 levels above it"
+  },
+  "level_only_model": {
+   "threshold": 0.35,
+   "accuracy": 0.9057,
+   "precision": 0.7819,
+   "recall": 0.8917,
+   "f1": 0.8332,
+   "roc_auc": 0.9452,
+   "pr_auc": 0.7327,
+   "brier": 0.0832,
+   "ece": 0.0849,
+   "confusion": {
+    "tn": 7011,
+    "fp": 687,
+    "fn": 299,
+    "tp": 2463
+   },
+   "n": 10460,
+   "positives": 2762,
+   "description": "logistic regression on the overall level and the required level only (the design of the old model)"
+  }
+ },
+ "by_tier": {
+  "trainee": {
+   "f1": 0.8988,
+   "n": 3329
+  },
+  "associate": {
+   "f1": 0.8756,
+   "n": 2838
+  },
+  "senior": {
+   "f1": 0.8499,
+   "n": 2148
+  },
+  "lead": {
+   "f1": 0.8178,
+   "n": 2145
+  }
+ },
+ "by_required_level": {
+  "B1": {
+   "f1": 0.9015,
+   "accuracy": 0.8912,
+   "n": 2436
+  },
+  "B2": {
+   "f1": 0.882,
+   "accuracy": 0.9239,
+   "n": 3178
+  },
+  "C1": {
+   "f1": 0.8271,
+   "accuracy": 0.9632,
+   "n": 4512
+  },
+  "C2": {
+   "f1": 0.875,
+   "accuracy": 0.994,
+   "n": 334
+  }
+ },
+ "feature_importance": {
+  "gap_overall": 0.0846,
+  "gap_fluency": 0.0193,
+  "gap_lexical": 0.0256,
+  "gap_grammar": 0.0142,
+  "scale_min_gap": 0.0046,
+  "scale_mean_gap": 0.0012,
+  "scale_missing_share": -0.0004,
+  "sessions": 0.0011,
+  "tier_index": -0.0001,
+  "required": 0.0009,
+  "is_lead": 0.0
+ },
+ "ranking": {
+  "new_model": {
+   "model": "gradient_boosting",
+   "precision_at_3": 0.7724,
+   "hit_at_3": 0.7747,
+   "candidates_with_a_fitting_role": 604,
+   "hit_at_3_when_a_role_fits": 0.9619,
+   "distinct_top3_lists": 106,
+   "candidates": 750,
+   "roles_ever_suggested": 42,
+   "roles_in_catalogue": 56,
+   "same_level_jaccard": {
+    "A1": 1.0,
+    "A2": 0.446,
+    "B1": 0.354,
+    "B2": 0.3,
+    "C1": 0.197,
+    "C2": 0.35
+   }
+  },
+  "rule_baseline": {
+   "model": "rule",
+   "precision_at_3": 0.6689,
+   "hit_at_3": 0.6813,
+   "candidates_with_a_fitting_role": 604,
+   "hit_at_3_when_a_role_fits": 0.846,
+   "distinct_top3_lists": 3,
+   "candidates": 750,
+   "roles_ever_suggested": 7,
+   "roles_in_catalogue": 56,
+   "same_level_jaccard": {
+    "A1": 1.0,
+    "A2": 1.0,
+    "B1": 1.0,
+    "B2": 1.0,
+    "C1": 1.0,
+    "C2": 0.6
+   }
+  },
+  "old_model": {
+   "model": "old level-only logistic regression (34 IT occupations)",
+   "candidates_with_output": 317,
+   "distinct_top3_lists": 2,
+   "occupations_ever_suggested": 6,
+   "occupations_in_model": 34,
+   "same_level_jaccard": {
+    "B2": 1.0,
+    "C1": 1.0
+   }
+  }
+ },
+ "robustness": {
+  "measurement_error_factor": 1.5,
+  "new_model": {
+   "accuracy": 0.9163,
+   "precision": 0.8355,
+   "recall": 0.8474,
+   "f1": 0.8414,
+   "roc_auc": 0.9711,
+   "pr_auc": 0.9171,
+   "brier": 0.0635,
+   "ece": 0.0432,
+   "confusion": {
+    "tn": 14495,
+    "fp": 913,
+    "fn": 835,
+    "tp": 4637
+   },
+   "n": 20880,
+   "positives": 5472
+  },
+  "rule_baseline": {
+   "accuracy": 0.8843,
+   "precision": 0.75,
+   "recall": 0.8377,
+   "f1": 0.7914,
+   "roc_auc": 0.8693,
+   "pr_auc": 0.6708,
+   "brier": 0.1157,
+   "ece": 0.1157,
+   "confusion": {
+    "tn": 13880,
+    "fp": 1528,
+    "fn": 888,
+    "tp": 4584
+   },
+   "n": 20880,
+   "positives": 5472
+  }
+ },
+ "dataset": {
+  "seed": 42,
+  "candidates": 5000,
+  "pairs": 69752,
+  "positive_share": 0.26,
+  "params": {
+   "theta_mean": 3.8,
+   "theta_sd": 0.9,
+   "theta_min": 1.5,
+   "theta_max": 6.4,
+   "criterion_sd": 0.35,
+   "scale_sd": 0.45,
+   "se_overall": 0.35,
+   "se_criterion": 0.45,
+   "se_scale": 0.5,
+   "p_workplace": 0.5,
+   "p_scale_seen": 0.75,
+   "pairs_near": 8,
+   "pairs_random": 6,
+   "split": [
+    0.7,
+    0.15,
+    0.15
+   ]
+  },
+  "catalogue": "sl-roles-2026.12",
+  "role_tiers": 224,
+  "splits": {
+   "train": 3500,
+   "valid": 750,
+   "test": 750
+  }
+ }
+}

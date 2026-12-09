@@ -63,6 +63,10 @@ def compute(transcript, words, part):
 def score_cap(metrics, pathway):
     """Upper limit on the score when there is too little speech to show higher-level ability."""
     words, fit = metrics["word_count"], metrics["length_fit"]
+    if not metrics.get("speaking_seconds"):
+        # no word timings (speech recognition returned none, or a text-only research run): the speaking time
+        # is unknown, not zero, so only the number of words can limit the score
+        fit = 1.0
     ielts = "IELTS" in str(pathway).upper()
     if words < 15 or fit < 0.15:
         return 3.0 if ielts else 20.0

@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, GraduationCap, School, Briefcase, Loader2 } from 'lucide-react';
 import { fetchPlans, startCheckout, redirectToPayHere, completeDemoOrder } from '../../api/billing';
 import PublicLayout from '../../components/PublicLayout';
+import Photo from '../../components/Photo';
+import { IMAGES } from '../../assets/images';
 import { useAuth } from '../../context/AuthContext';
 import { useI18n } from '../../i18n';
 import { roleKind } from '../../utils/roles';
@@ -15,6 +17,14 @@ const GROUPS = [
 const BILLING_KEY = { monthly: 'pricing.perMonth', annual: 'pricing.perYear', 'one-off': 'pricing.once',
                       'per learner per month': 'pricing.perLearner' };
 
+// Rupees for Sri Lanka, US dollars for everyone else: chosen from the account's country (or the device's time
+// zone when signed out), and kept on this device when the visitor switches
+function defaultCurrency(user) {
+  try { const saved = localStorage.getItem('linguify.currency'); if (saved === 'LKR' || saved === 'USD') return saved; } catch { /* blocked */ }
+  if (user?.country) return user.country === 'Sri Lanka' ? 'LKR' : 'USD';
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Colombo' ? 'LKR' : 'USD'; } catch { return 'LKR'; }
+}
+
 export default function Pricing() {
   const { t } = useI18n();
   const { user, token } = useAuth();
@@ -26,6 +36,8 @@ export default function Pricing() {
   const navigate = useNavigate();
   const kind = user ? roleKind(user.role) : null;
   const myAudience = kind === 'admin' ? null : kind;
+  const [currency, setCurrencyState] = useState(() => defaultCurrency(user));
+  const setCurrency = (c) => { setCurrencyState(c); try { localStorage.setItem('linguify.currency', c); } catch { /* blocked */ } };
 
   useEffect(() => { fetchPlans().then((r) => setCatalogue(r.data)).catch(() => {}); }, []);
 
@@ -34,7 +46,7 @@ export default function Pricing() {
     setBusy(plan.code);
     setError('');
     try {
-      const res = await startCheckout(plan.code, plan.code === 'institution' ? seats : 1, user?.email);
+      const res = await startCheckout(plan.code, plan.code === 'institution' ? seats : 1, user?.email, currency);
       if (res.data.dev_mode && !res.data.payhere.fields.merchant_id) {
         // Demonstration mode: no merchant account is configured, so the order is completed without payment
         await completeDemoOrder(res.data.order_id);
@@ -49,23 +61,37 @@ export default function Pricing() {
   };
 
   const price = (plan) => (plan.price === 0 ? t('pricing.free') : (
-    <>LKR {plan.price.toLocaleString('en-LK')}<span className="text-base font-medium text-slate-500"> {t(BILLING_KEY[plan.billing] || '')}</span></>
+    <>{currency === 'USD' ? `US$ ${Number(plan.price_usd).toFixed(2)}` : `LKR ${plan.price.toLocaleString('en-LK')}`}
+      <span className="text-base font-medium text-slate-500"> {t(BILLING_KEY[plan.billing] || '')}</span></>
   ));
+  const other = (plan) => (plan.price === 0 ? null : currency === 'USD'
+    ? `≈ LKR ${plan.price.toLocaleString('en-LK')}` : `≈ US$ ${Number(plan.price_usd).toFixed(2)}`);
 
   return (
     <PublicLayout>
-      <section className="bg-gradient-to-b from-brand-50 to-white">
-        <div className="container-page py-16 text-center">
-          <div className="eyebrow">{t('nav.pricing')}</div>
-          <h1 className="mt-2 text-4xl sm:text-5xl font-extrabold text-slate-900">{t('pricing.title')}</h1>
-          <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">{t('pricing.subtitle')}</p>
-          {params.get('cancelled') && <p className="mt-4 text-amber-700">{t('pricing.cancelled')}</p>}
+      <section className="relative overflow-hidden bg-brand-deep text-white">
+        <Photo img={IMAGES.pricingHandshake} decorative eager className="absolute inset-0" />
+        <div className="absolute inset-0 bg-photo-deep" aria-hidden="true" />
+        <div className="container-page relative py-20 text-center">
+          <div className="text-xs font-semibold uppercase tracking-[.14em] text-brand-200">{t('nav.pricing')}</div>
+          <h1 className="mt-2 text-4xl sm:text-5xl font-bold">{t('pricing.title')}</h1>
+          <p className="mt-4 text-lg text-brand-100 max-w-2xl mx-auto">{t('pricing.subtitle')}</p>
+          {params.get('cancelled') && <p className="mt-4 inline-block rounded-lg bg-amber-400/20 px-3 py-1 text-amber-100">{t('pricing.cancelled')}</p>}
           {catalogue.dev_mode && <p className="mt-3 inline-block badge-amber">{t('pricing.demo')}</p>}
-          {error && <p className="mt-4 text-red-600">{error}</p>}
+          {error && <p className="mt-4 inline-block rounded-lg bg-red-500/20 px-3 py-1 text-red-100">{error}</p>}
         </div>
       </section>
 
       <div className="container-page pb-20">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-slate-500">{t('site.currencyNote', { rate: catalogue.usd_rate || 300 })}</p>
+          <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5" role="radiogroup" aria-label={t('site.currency')}>
+            {[['LKR', t('site.lkr')], ['USD', t('site.usd')]].map(([c, label]) => (
+              <button key={c} type="button" role="radio" aria-checked={currency === c} onClick={() => setCurrency(c)}
+                className={`rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors ${currency === c ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}>{label}</button>
+            ))}
+          </div>
+        </div>
         {GROUPS.map(({ audience, key, icon: Icon }) => {
           const plans = catalogue.plans.filter((p) => p.audience === audience);
           if (!plans.length) return null;
@@ -77,10 +103,11 @@ export default function Pricing() {
                   const popular = plan.code === 'plus_monthly';
                   const wrongAudience = myAudience && myAudience !== audience;
                   return (
-                    <div key={plan.code} className={`card relative flex flex-col p-6 ${popular ? 'ring-2 ring-brand-600 shadow-lift' : ''}`}>
+                    <div key={plan.code} className={`card relative flex flex-col p-6 ${popular ? 'ring-2 ring-brand-600' : ''}`}>
                       {popular && <span className="absolute -top-3 left-6 badge bg-brand-600 text-white">{t('pricing.popular')}</span>}
                       <h3 className="text-lg font-bold text-slate-900">{plan.name}</h3>
-                      <p className="mt-3 text-3xl font-extrabold text-slate-900">{price(plan)}</p>
+                      <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">{price(plan)}</p>
+                      {other(plan) && <p className="mt-1 text-xs text-slate-400">{other(plan)}</p>}
                       <ul className="mt-5 flex-1 space-y-2.5 text-sm text-slate-600">
                         {plan.features.map((f) => <li key={f} className="flex gap-2"><Check size={17} className="mt-0.5 shrink-0 text-emerald-500" />{f}</li>)}
                       </ul>

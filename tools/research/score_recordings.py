@@ -18,6 +18,7 @@ import argparse
 import csv
 import json
 import os
+os.environ.setdefault("LLM_USAGE_TAG", "research")  # keep research calls out of the production cost report
 import sys
 
 SVC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "linguify-assessment-svc-main")

@@ -27,7 +27,7 @@ class ValidationAgent:
         Return JSON: {{"is_english": true/false, "is_relevant": true/false, "reason": "brief explanation if false"}}
         """
         try:
-            result = generate_json(prompt)
+            result = generate_json(prompt, role="validation")
             if isinstance(result.get("is_english"), bool) and isinstance(result.get("is_relevant"), bool):
                 result["verified"] = True
                 return result

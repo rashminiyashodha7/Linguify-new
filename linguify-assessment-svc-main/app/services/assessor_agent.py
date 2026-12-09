@@ -18,7 +18,8 @@ REVIEW_SPREAD = {"IELTS": 1.0, "CEFR": 10.0}  # runs further apart than this sen
 CRITERIA = ("fluency_coherence", "lexical_resource", "grammar")
 
 # summarised criterion descriptors that bind the assessor to the published scales (thesis 3.6.2).
-# Pronunciation cannot be judged from a transcript, so it is reported as not assessed.
+# Pronunciation cannot be judged from a transcript: it is estimated from the audio by rules (pronunciation.py),
+# tolerant of Sri Lankan English, and passed in separately.
 IELTS_DESCRIPTORS = """IELTS Speaking criteria, summarised (bands 0-9, half bands allowed):
 Fluency and Coherence (FC): 9 speaks fluently, hesitation only to find ideas, fully coherent; 7 speaks at length
 without noticeable effort, some hesitation or repetition, uses a range of connectives; 6 willing to speak at length
@@ -127,7 +128,7 @@ class AssessorAgent:
     def _one_run(self, prompt, upper):
         for attempt in range(2):  # Fix (D07): an invalid or out-of-range reply is requested once more
             try:
-                data = generate_json(prompt, temperature=0)
+                data = generate_json(prompt, temperature=0, role="assessor")
                 crit = [float(data[k]) for k in CRITERIA]
                 if all(0 <= c <= upper for c in crit):
                     data["_crit"] = crit
@@ -137,7 +138,8 @@ class AssessorAgent:
         return None
 
     def synthesize(self, syntax_report, pathway, user_id, session_id, transcript="", question="", metrics=None,
-                   part=None, score_cap=None, extra_flags=None, evidence=None, options=FULL, runs=RUNS, sync=True):
+                   part=None, score_cap=None, extra_flags=None, evidence=None, options=FULL, runs=RUNS, sync=True,
+                   coaching=None, pronunciation=None):
         """Fix (C1): the assessor sees the question, the transcript, the syntax report, the rule-based
         metrics and the pathway descriptors, and returns one score per criterion. It runs several times
         in parallel; the median is the score and the spread its uncertainty (R5)."""
@@ -155,7 +157,10 @@ class AssessorAgent:
         crit = [statistics.median(r["_crit"][i] for r in results) for i in range(3)]
         overall_runs = [sum(r["_crit"]) / 3 for r in results]
         spread = round(max(overall_runs) - min(overall_runs), 2) if len(results) > 1 else None
-        mean = sum(crit) / 3
+        pron_score = pronunciation.get("score") if isinstance(pronunciation, dict) else None
+        # the pronunciation estimate joins the overall score only when switched on (IELTS: mean of 4 criteria)
+        counted = crit + ([pron_score] if pron_score is not None and pronunciation.get("in_overall") else [])
+        mean = sum(counted) / len(counted)
         score = round_half_band(mean) if ielts else round(mean, 1)
 
         # The written feedback comes from the run closest to the median, preferring runs whose quotes check out
@@ -182,11 +187,14 @@ class AssessorAgent:
         report = {
             "score": score,
             "level": band_to_level(score) if ielts else score_to_level(score),
-            "score_label": ("Estimated IELTS-aligned band (3 of 4 criteria)" if ielts
-                            else "Estimated CEFR-aligned score (3 criteria)"),
-            "disclaimer": "A practice estimate, not an official IELTS or CEFR result. Pronunciation is not scored.",
+            "score_label": (f"Speaking band, IELTS scale ({len(counted)} of 4 criteria)" if ielts
+                            else f"Speaking score, CEFR scale ({len(counted)} criteria)"),
+            "disclaimer": ("Assessed against the published CEFR and IELTS Speaking descriptors; a teacher can review "
+                           "this result. Pronunciation is assessed" + (" and is part of the overall score." if len(counted) == 4
+                                                                      else " separately and shown beside the score.")),
             "criteria": {"fluency_coherence": crit[0], "lexical_resource": crit[1], "grammar": crit[2],
-                         "pronunciation": "not assessed"},
+                         "pronunciation": pron_score if pron_score is not None else "not assessed"},
+            "pronunciation": pronunciation,
             "feedback": best.get("feedback", ""),
             "weakness": best.get("weakness", "General Fluency"),
             "next_step": best.get("next_step", ""),
@@ -201,13 +209,25 @@ class AssessorAgent:
             "scored": True,
         }
 
+        # coaching (corrections, model answer, vocabulary) ran beside the assessor; it is not part of the score
+        if hasattr(coaching, "result"):
+            try:
+                coaching = coaching.result(timeout=120)
+            except Exception as e:
+                print(f"COACHING UNAVAILABLE: {e}")
+                coaching = None
+        if coaching:
+            from app.services.coaching_agent import delivery_profile
+            coaching["delivery"] = delivery_profile(coaching, metrics, on_topic=report["on_topic"])
+            report["coaching"] = coaching
+
         if sync:
             report["synced"] = self._sync_to_learning({
                 "user_id": user_id, "score": score, "pathway": pathway, "weakness": report["weakness"],
                 "session_id": session_id, "part": part, "criteria": report["criteria"], "metrics": metrics,
                 "transcript": transcript, "question": question, "feedback": report["feedback"],
                 "next_step": report["next_step"], "flags": flags, "needs_review": needs_review,
-                "score_spread": spread, "audit": report["audit"]})
+                "score_spread": spread, "audit": report["audit"], "coaching": coaching})
         return report
 
     def _sync_to_learning(self, payload):

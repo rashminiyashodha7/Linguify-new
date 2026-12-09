@@ -1,18 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Globe, Check, ChevronDown } from 'lucide-react';
 import { LANGUAGES, useI18n } from '../i18n';
 
 export function LogoMark({ className = 'h-9 w-9' }) {
+  // each logo has its own gradient id: a hidden copy elsewhere on the page must not own the shared definition
+  const id = `lg-mark-${useId().replace(/:/g, '')}`;
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="lg-mark" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#4f46e5" />
           <stop offset="1" stopColor="#7c3aed" />
         </linearGradient>
       </defs>
-      <rect width="64" height="64" rx="16" fill="url(#lg-mark)" />
+      <rect width="64" height="64" rx="16" fill={`url(#${id})`} />
       <path d="M16 20a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H30l-8 7v-7a6 6 0 0 1-6-6z" fill="#fff" opacity=".95" />
       <g stroke="#4f46e5" strokeWidth="3" strokeLinecap="round">
         <line x1="25" y1="24" x2="25" y2="30" /><line x1="30" y1="21" x2="30" y2="33" />
@@ -26,7 +28,7 @@ export function Logo({ to = '/', light = false }) {
   return (
     <Link to={to} className="flex items-center gap-2.5 shrink-0" aria-label="Linguify home">
       <LogoMark />
-      <span className={`text-xl font-extrabold tracking-tight ${light ? 'text-white' : 'text-slate-900'}`}>
+      <span className={`text-xl font-bold tracking-tight ${light ? 'text-white' : 'text-slate-900'}`}>
         Linguify
       </span>
     </Link>
@@ -35,7 +37,7 @@ export function Logo({ to = '/', light = false }) {
 
 // Interface language menu: English, Sinhala, Tamil (the choice is remembered on this device)
 export function LanguageSwitcher({ light = false, compact = false }) {
-  const { lang, setLang, t } = useI18n();
+  const { lang, setLang, t, englishOnly } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const current = LANGUAGES.find((l) => l.code === lang);
@@ -45,6 +47,16 @@ export function LanguageSwitcher({ light = false, compact = false }) {
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
   }, []);
+
+  // during a speaking test the language cannot be changed
+  if (englishOnly) {
+    return (
+      <span className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold ${light ? 'text-white/80' : 'text-slate-500'}`}
+        title={t('common.englishOnly')} lang="en">
+        <Globe size={15} />{compact ? 'EN' : t('common.englishOnly')}
+      </span>
+    );
+  }
 
   return (
     <div className="relative" ref={ref}>

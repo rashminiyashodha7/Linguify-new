@@ -1,0 +1,30 @@
+# Thesis documents and raw survey exports contain personal data (participant e-mails): never commit them
+final - claude/
+
+# Secrets and local settings
+.env
+*.env.local
+
+# Dependencies and builds
+node_modules/
+.venv/
+dist/
+__pycache__/
+*.pyc
+
+# Runtime data
+hosting/logs/
+hosting/pids.txt
+*/uploads/
+*/usage/
+data/cache/
+*/outbox/
+
+# Signing key of the verifiable credentials (learning service): private, never commit
+*/instance/
+*.pem
+
+# Layout audit output and its private browser environment
+tools/qa/layout/shots/
+tools/qa/layout/.venv/
+tools/qa/layout/audit_users.json

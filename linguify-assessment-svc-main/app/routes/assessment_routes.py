@@ -8,7 +8,9 @@ from app.services.transcription_service import TranscriptionService, intelligibi
 from app.services.syntax_agent import SyntaxAgent
 from app.services.assessor_agent import AssessorAgent
 from app.services.validation_agent import ValidationAgent # <--- Import validation agent
+from app.services import coaching_agent
 from app.services import rule_metrics
+from app.services import pronunciation as pron
 from app.services.llm import looks_like_injection
 from app.utils.auth_check import validate_token, internal_or_roles, internal_headers
 
@@ -67,7 +69,7 @@ def submit_audio():
 
     try:
         # 2. Transcription (Whisper), with word timings and confidences
-        heard = transcriber.transcribe_detailed(file_path)
+        heard = transcriber.transcribe_detailed(file_path, context=question)
         transcript = heard["text"]
 
         # 3. Validation guardrail and syntax analysis run side by side (the syntax result is
@@ -97,13 +99,27 @@ def submit_audio():
         # 4. Rule-based measures (thesis Section 3.6.2)
         metrics = rule_metrics.compute(transcript, heard["words"], part)
         intelligibility = intelligibility_indicator(heard["words"])
+        cap = rule_metrics.score_cap(metrics, pathway)
+        pronunciation = pron.assess(heard["words"], metrics, pathway, score_cap=cap)
 
-        # 5. Final Assessment & Sync: the assessor sees the question, transcript, metrics and descriptors
-        final_report = assessor.synthesize(
-            syntax_report, pathway, user_id, session_id, transcript=transcript, question=question,
-            metrics=metrics, part=part, score_cap=rule_metrics.score_cap(metrics, pathway), extra_flags=flags,
-            evidence={"asr_model": heard["asr_model"], "question_source": task.get("source"),
-                      "target_level": task.get("target_level"), "intelligibility": intelligibility})
+        # 5. Final Assessment & Sync: the assessor sees the question, transcript, metrics and descriptors.
+        #    The coaching agent (verified corrections, model answer, vocabulary) runs beside it and is stored
+        #    with the answer; it does not change the score.
+        with ThreadPoolExecutor(max_workers=1) as cpool:
+            c_future = cpool.submit(coaching_agent.coach, transcript, heard["words"], question, part, pathway,
+                                    task.get("target_level"), task.get("track"))
+            final_report = assessor.synthesize(
+                syntax_report, pathway, user_id, session_id, transcript=transcript, question=question,
+                metrics=metrics, part=part, score_cap=cap, extra_flags=flags, pronunciation=pronunciation,
+                evidence={"asr_model": heard["asr_model"], "asr_prompt": heard.get("asr_prompt"),
+                          "question_source": task.get("source"),
+                          "target_level": task.get("target_level"), "level_policy": task.get("level_policy"),
+                          "question_levels": task.get("question_levels"), "intelligibility": intelligibility,
+                          "track": task.get("track") or "general", "audience": task.get("audience"),
+                          "competencies": task.get("competencies"), "screening_id": task.get("screening_id"),
+                          "pronunciation": pronunciation,
+                          "coaching_version": coaching_agent.COACHING_VERSION},
+                coaching=c_future)
         final_report["metrics"] = metrics
         final_report["intelligibility"] = intelligibility
 

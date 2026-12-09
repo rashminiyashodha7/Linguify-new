@@ -1,0 +1,164 @@
+{
+ "question": "How has technology changed the way people communicate with their families and friends?",
+ "answers": [
+  [
+   "T1 very limited",
+   "Technology is good. I use phone. I talk my mother."
+  ],
+  [
+   "T2 limited",
+   "I think technology change communication very much. Before people write letter but now we use phone and WhatsApp. It is more fast. I talk with my friends every day with message. But sometime old people don't know how to use."
+  ],
+  [
+   "T3 modest",
+   "Well, technology has changed communication a lot. In the past people usually wrote letters or visited each other, but now most of us use smartphones and apps like WhatsApp or Facebook. For example, I can call my cousin in Australia with video for free, which was impossible before. However, I think people meet face to face less than before, so sometimes relationships are not so close."
+  ],
+  [
+   "T4 competent",
+   "I'd say technology has transformed the way we keep in touch, mostly for the better. Messaging apps and video calls mean that distance hardly matters any more; my brother works in Dubai, yet we chat almost every evening and he still feels part of family decisions. On the other hand, constant connection can make conversations rather shallow, because people send quick emojis instead of talking properly. So overall it has made communication more frequent, although not necessarily more meaningful."
+  ],
+  [
+   "T5 very good",
+   "Technology has fundamentally reshaped how we communicate, and I think the effects are genuinely mixed. On the positive side, instant messaging and video calls have virtually eliminated the cost of distance: families scattered across continents can share everyday moments in real time, which was unthinkable a generation ago. That said, the sheer ease of contact has arguably diluted its value. When a reply takes seconds, people tend to communicate in fragments rather than having sustained conversations, and some research suggests that this can leave relationships feeling more connected on the surface but less intimate underneath. Personally, I try to strike a balance by reserving longer calls for the people who matter most."
+  ]
+ ],
+ "pathway": "IELTS",
+ "reps": 5,
+ "scores": {
+  "single": {
+   "T1 very limited": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "T2 limited": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ],
+   "T3 modest": [
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    6.5
+   ],
+   "T4 competent": [
+    9.0,
+    9.0,
+    7.5,
+    7.5,
+    9.0
+   ],
+   "T5 very good": [
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    9.0
+   ]
+  },
+  "median3": {
+   "T1 very limited": [
+    3.0,
+    3.0,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "T2 limited": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ],
+   "T3 modest": [
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    6.5
+   ],
+   "T4 competent": [
+    9.0,
+    9.0,
+    9.0,
+    7.5,
+    9.0
+   ],
+   "T5 very good": [
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    9.0
+   ]
+  }
+ },
+ "summary": {
+  "single": {
+   "spearman_all_scorings": 0.979,
+   "means_in_intended_order": true,
+   "mean_within_answer_sd": 0.147,
+   "mid_band_sd_T3_T4": 0.367,
+   "ranges": {
+    "T1 very limited": [
+     3.0,
+     3.0
+    ],
+    "T2 limited": [
+     4.0,
+     4.0
+    ],
+    "T3 modest": [
+     6.5,
+     6.5
+    ],
+    "T4 competent": [
+     7.5,
+     9.0
+    ],
+    "T5 very good": [
+     9.0,
+     9.0
+    ]
+   },
+   "band9_ceiling_hits_T4_T5": "8/10"
+  },
+  "median3": {
+   "spearman_all_scorings": 0.976,
+   "means_in_intended_order": true,
+   "mean_within_answer_sd": 0.12,
+   "mid_band_sd_T3_T4": 0.3,
+   "ranges": {
+    "T1 very limited": [
+     3.0,
+     3.0
+    ],
+    "T2 limited": [
+     4.0,
+     4.0
+    ],
+    "T3 modest": [
+     6.5,
+     6.5
+    ],
+    "T4 competent": [
+     7.5,
+     9.0
+    ],
+    "T5 very good": [
+     9.0,
+     9.0
+    ]
+   },
+   "band9_ceiling_hits_T4_T5": "9/10"
+  }
+ },
+ "model": "gemini-2.5-flash"
+}

@@ -1,0 +1,20 @@
+{
+ "python": "3.10.11",
+ "platform": "Windows-10-10.0.19045-SP0",
+ "machine": "AMD64",
+ "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+ "cpu_count": 8,
+ "scikit_learn": "1.6.1",
+ "numpy": "2.2.6",
+ "joblib": "1.6.0",
+ "seed": 42,
+ "trained_at": "2026-12-06T15:39:54.448380Z",
+ "training_seconds": 104.3,
+ "data_sha256": {
+  "pairs.csv": "3eef805747ff89fe6b80324457f51676da5c5745d76ad6b79ef2e0495149f9b3",
+  "candidates.csv": "8c73e77d6d3c24bca110258610ad05be0ff58bd20d78166456a674424dac4bfa"
+ },
+ "catalogue_sha256": "f66a0225955ac36a3aac4204598289bd71320dae1e9dd0e0c3268233ba6c5232",
+ "model_sha256": "20fcd5774e91bb94fd2145e249079c4ba9bd9ebb47757276f04c232be1594bed",
+ "model_file": "linguify-portal-svc-main\\app\\ml_models\\job_fit_model.joblib"
+}

@@ -6,7 +6,7 @@ from decimal import Decimal
 from flask import Blueprint, request, jsonify
 from app.models import db
 from app.billing.models import Subscription, Payment
-from app.billing.plans import PLANS, public_catalogue, audience_of
+from app.billing.plans import PLANS, public_catalogue, audience_of, CURRENCIES, USD_RATE
 from app.billing import payhere
 from app.billing.entitlements import entitlement, consume
 from app.utils.auth_check import validate_token, internal_only
@@ -20,7 +20,8 @@ STATUS = {"2": "paid", "0": "pending", "-1": "cancelled", "-2": "failed", "-3": 
 
 @billing_bp.route('/plans', methods=['GET'])
 def plans():
-    return jsonify({"currency": "LKR", "plans": public_catalogue(), "dev_mode": DEV_MODE}), 200
+    return jsonify({"currency": "LKR", "currencies": list(CURRENCIES), "usd_rate": USD_RATE,
+                    "plans": public_catalogue(), "dev_mode": DEV_MODE}), 200
 
 
 @billing_bp.route('/me', methods=['GET'])
@@ -47,14 +48,16 @@ def checkout():
             return jsonify({"error": "seats must be a number"}), 400
         if seats < plan["min_seats"]:
             return jsonify({"error": f"An institution licence starts at {plan['min_seats']} learners"}), 400
-    amount = Decimal(plan["price"]) * seats
+    # LKR for Sri Lanka; US dollars for learners and organisations abroad (PayHere accepts both)
+    currency = data.get('currency') if data.get('currency') in CURRENCIES else 'LKR'
+    amount = Decimal(str(plan["price"] if currency == 'LKR' else plan["price_usd"])) * seats
     order_id = "LNG" + uuid.uuid4().hex[:16].upper()
     db.session.add(Payment(order_id=order_id, user_id=request.user.get('user_id'), plan_code=code, seats=seats,
-                           amount=amount))
+                           amount=amount, currency=currency))
     db.session.commit()
     item = plan["name"] + (f" x {seats} learners" if code == 'institution' else "")
-    form = payhere.checkout_fields(order_id, amount, item, {"email": data.get("email", "")})
-    return jsonify({"order_id": order_id, "amount": float(amount), "currency": "LKR", "dev_mode": DEV_MODE,
+    form = payhere.checkout_fields(order_id, amount, item, {"email": data.get("email", "")}, currency)
+    return jsonify({"order_id": order_id, "amount": float(amount), "currency": currency, "dev_mode": DEV_MODE,
                     "payhere": form}), 201
 
 

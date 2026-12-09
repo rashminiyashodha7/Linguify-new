@@ -10,12 +10,16 @@ db = client.get_default_database()  # the database named in MONGO_URI
 SESSION_TTL = timedelta(hours=int(os.getenv("SESSION_TTL_HOURS", "3")))
 
 
-def create_session(user_id, pathway, novel_task, part, gate_log=None, source="generated"):
+def create_session(user_id, pathway, novel_task, part, gate_log=None, source="generated", track="general",
+                   audience=None, screening_id=None):
     session_id = str(uuid.uuid4())
     session_data = {
         "session_id": session_id,
         "user_id": user_id,
         "pathway": pathway,
+        "track": track,              # general | workplace
+        "audience": audience,        # secondary | tertiary | workplace (learner category)
+        "screening_id": screening_id,  # a recruiter's screening invitation, if any
         "part": part,              # Store which part they are practicing
         "status": "IN_PROGRESS",
         "created_at": datetime.utcnow(),
@@ -59,6 +63,33 @@ def question_text(part, task):
     if part == "part_2":
         return " | ".join(x for x in [task.get("cue_card", ""), *task.get("bullets", []), task.get("closing", "")] if x)
     return " | ".join(task.get("questions", []))
+
+
+def previous_tasks(user_id, part, limit=10):
+    """The learner's recent tasks for one part (topics and question texts), newest first, so a new task can avoid
+    repeating them (Experiment E1 found the same topic generated twice in 30 runs)."""
+    if not user_id:
+        return [], []
+    topics, texts = [], []
+    for s in db.sessions.find({"user_id": user_id}, {"tasks": 1}).sort("created_at", -1).limit(limit):
+        for t in s.get("tasks", []):
+            if isinstance(t, dict) and t.get("part") == part:
+                task = t.get("task") or {}
+                if task.get("topic"):
+                    topics.append(task["topic"])
+                if part == "part_2":
+                    texts.append(" ".join([task.get("cue_card", "")] + list(task.get("bullets", []))))
+                else:
+                    texts.extend(task.get("questions", []))
+    return list(dict.fromkeys(topics)), texts
+
+
+def save_question_item(item):
+    """Every generated (or fallback) task with its gate results and Stage B score, for audit and for expert
+    review (thesis Table 18, question_items). Contains no learner data."""
+    item = {"item_id": str(uuid.uuid4()), "created_at": datetime.utcnow(), "expert": None, **item}
+    db.question_items.insert_one(item)
+    return item["item_id"]
 
 
 def latest_task(session, part):

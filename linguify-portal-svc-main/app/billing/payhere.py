@@ -45,7 +45,7 @@ def verify_notify(form, merchant_secret):
     return hmac.compare_digest(expected, form.get("md5sig", "").upper())
 
 
-def checkout_fields(order_id, amount, item, user):
+def checkout_fields(order_id, amount, item, user, currency="LKR"):
     """The form fields the browser posts to PayHere. The hash is made here, on the server."""
     c = config()
     return {
@@ -57,7 +57,7 @@ def checkout_fields(order_id, amount, item, user):
             "notify_url": c["notify_url"],
             "order_id": order_id,
             "items": item,
-            "currency": "LKR",
+            "currency": currency,
             "amount": amount_text(amount),
             "first_name": user.get("first_name") or "Linguify",
             "last_name": user.get("last_name") or "User",
@@ -66,6 +66,6 @@ def checkout_fields(order_id, amount, item, user):
             "address": "N/A",
             "city": "Colombo",
             "country": "Sri Lanka",
-            "hash": checkout_hash(c["merchant_id"], order_id, amount, "LKR", c["merchant_secret"]),
+            "hash": checkout_hash(c["merchant_id"], order_id, amount, currency, c["merchant_secret"]),
         },
     }

@@ -3,44 +3,96 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
-    @apply bg-slate-50 text-slate-800 font-sans antialiased;
+    @apply bg-surface text-slate-800 font-sans antialiased transition-colors duration-200;
+    /* nothing may push the page wider than the screen (long words, links, tokens) */
+    overflow-wrap: anywhere;
   }
+  h1, h2, h3 { @apply font-display; letter-spacing: -0.015em; }
   /* Sinhala and Tamil glyphs are taller: more line height keeps them readable */
   :lang(si) body, :lang(ta) body { line-height: 1.7; }
-  :lang(si) h1, :lang(ta) h1, :lang(si) h2, :lang(ta) h2 { line-height: 1.35; }
+  :lang(si) h1, :lang(ta) h1, :lang(si) h2, :lang(ta) h2 { line-height: 1.35; letter-spacing: 0; }
   /* the hero heading is set smaller in Sinhala and Tamil, whose words are longer (overrides the size utilities) */
   :lang(si) .hero-title, :lang(ta) .hero-title { font-size: clamp(2rem, 3.4vw, 3.1rem) !important; line-height: 1.3 !important; }
-  :focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-2; }
+  :focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-2 dark:ring-brand-400 dark:ring-offset-[#0b1120]; }
+  img, svg, video, canvas { max-width: 100%; }
+  /* grid and flex children may shrink below their content width (no page wider than the screen) */
+  .grid > *, .flex > .min-w-0 { min-width: 0; }
+  ::selection { @apply bg-brand-200 text-brand-950; }
+  /* charts and tables keep their own scroll inside a card instead of widening the page */
+  .recharts-wrapper, .recharts-surface { max-width: 100%; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  }
 }
 
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition
-    disabled:opacity-50 disabled:cursor-not-allowed; }
-  .btn-lg { @apply px-6 py-3.5 text-base; }
-  .btn-sm { @apply px-3 py-1.5 text-xs rounded-lg; }
-  .btn-primary { @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700; }
-  .btn-secondary { @apply btn bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300; }
-  .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100; }
-  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
-  .btn-success { @apply btn bg-emerald-600 text-white hover:bg-emerald-700; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors duration-150
+    disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none select-none text-center; }
+  .btn-lg { @apply px-6 py-3 text-base rounded-lg; }
+  .btn-sm { @apply px-3 py-1.5 text-xs rounded-md; }
+  .btn-primary { @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800
+    dark:bg-brand-500 dark:hover:bg-brand-400; }
+  .btn-secondary { @apply btn bg-white text-slate-700 border border-slate-200 shadow-sm hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900
+    dark:bg-[#17213a] dark:text-slate-200 dark:border-[#334165] dark:hover:bg-[#1d2944] dark:hover:text-white; }
+  .btn-ghost { @apply btn text-slate-600 hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white; }
+  .btn-danger { @apply btn bg-red-600 text-white shadow-sm hover:bg-red-700; }
+  .btn-success { @apply btn bg-emerald-600 text-white shadow-sm hover:bg-emerald-700; }
 
-  .card { @apply bg-white rounded-2xl border border-slate-200/80 shadow-soft; }
-  .card-pad { @apply p-6; }
+  .card { @apply bg-white rounded-xl border border-slate-200 shadow-card dark:bg-[#111a2e] dark:border-[#24304b] dark:shadow-none; min-width: 0; }
+  .card-pad { @apply p-5 sm:p-6; }
+  .card-hover { @apply transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50/60 dark:hover:bg-white/5; }
+  .glass { @apply bg-white/70 backdrop-blur-xl border border-white/60 shadow-card dark:bg-[#111a2e]/80 dark:border-white/10; }
 
-  .label { @apply block text-sm font-medium text-slate-700 mb-1.5; }
-  .input { @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900
-    placeholder-slate-400 transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none; }
+  .label { @apply block text-sm font-medium text-slate-700 mb-1.5 dark:text-slate-200; }
+  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm
+    placeholder-slate-400 transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none
+    disabled:bg-slate-50 disabled:text-slate-500
+    dark:bg-[#0e1628] dark:border-[#334165] dark:text-slate-100 dark:placeholder-slate-500 dark:disabled:bg-[#17213a]; }
+  .hint { @apply mt-1.5 text-xs text-slate-500 dark:text-slate-400; }
 
-  .badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
-  .badge-brand { @apply badge bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200; }
-  .badge-green { @apply badge bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200; }
-  .badge-amber { @apply badge bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200; }
-  .badge-red { @apply badge bg-red-50 text-red-700 ring-1 ring-inset ring-red-200; }
-  .badge-gray { @apply badge bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200; }
+  .badge { @apply inline-flex max-w-full items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold; }
+  .badge-brand { @apply badge bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200 dark:bg-brand-500/15 dark:text-brand-200 dark:ring-brand-400/30; }
+  .badge-green { @apply badge bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/30; }
+  .badge-amber { @apply badge bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:ring-amber-400/30; }
+  .badge-red { @apply badge bg-red-50 text-red-700 ring-1 ring-inset ring-red-200 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-400/30; }
+  .badge-gray { @apply badge bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10; }
 
-  .section-title { @apply text-lg font-bold text-slate-900; }
-  .eyebrow { @apply text-xs font-semibold uppercase tracking-wider text-brand-600; }
+  .section-title { @apply font-display text-base font-semibold text-slate-900 dark:text-slate-50; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[.08em] text-slate-500 dark:text-slate-400; }
   .container-page { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .text-gradient { @apply bg-brand-gradient bg-clip-text text-transparent; }
+
+  /* an icon in a soft coloured tile (card titles, features, stats) */
+  .icon-tile { @apply grid h-8 w-8 shrink-0 place-items-center rounded-lg ring-1 ring-inset; }
+
+  /* page structure for the signed-in screens: a titled section of cards */
+  .section-head { @apply mb-3 flex flex-wrap items-end justify-between gap-2; }
+  .section-head h2 { @apply text-sm font-semibold uppercase tracking-[.08em] text-slate-500 dark:text-slate-400; }
+  .stat { @apply card p-4 sm:p-5; }
+  .stat-label { @apply text-xs font-medium text-slate-500 dark:text-slate-400; }
+  .tabbar { @apply flex gap-1 overflow-x-auto border-b border-slate-200 dark:border-[#24304b]; }
+  .tab { @apply -mb-px inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100; }
+  .tab-active { @apply border-brand-600 text-brand-700 dark:border-brand-400 dark:text-brand-200; }
+  .tab-count { @apply rounded-md bg-slate-100 px-1.5 text-xs font-semibold text-slate-600 dark:bg-white/10 dark:text-slate-300; }
+  .tab-count-alert { @apply rounded-md bg-red-600 px-1.5 text-xs font-semibold text-white; }
+  .stat-value { @apply mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50; }
+  /* the browser's own password-reveal button (Edge) is hidden: Linguify shows its own, which always appears */
+  input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display: none; }
+
+  /* a wide table scrolls inside its card on small screens instead of widening the page */
+  .table-wrap { @apply -mx-1 overflow-x-auto px-1; }
+  .table-wrap table { min-width: 100%; }
+
+  .skeleton { @apply rounded-xl bg-gradient-to-r from-slate-100 via-slate-50 to-slate-100 bg-[length:800px_100%] animate-shimmer
+    dark:from-[#17213a] dark:via-[#1d2944] dark:to-[#17213a]; }
+}
+
+/* buttons placed on the dark page banner */
+@layer components {
+  .banner .btn-primary { @apply bg-none bg-white text-brand-700 shadow-lg hover:bg-brand-50; }
+  .banner .btn-secondary { @apply bg-white/10 text-white border-white/25 shadow-none backdrop-blur hover:bg-white/20 hover:text-white hover:border-white/40; }
+  .banner .btn-ghost { @apply text-white/85 hover:bg-white/10 hover:text-white; }
+  .banner .badge-gray { @apply bg-white/15 text-white ring-white/20; }
 }

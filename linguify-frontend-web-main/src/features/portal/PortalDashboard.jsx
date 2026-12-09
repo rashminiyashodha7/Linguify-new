@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { 
   Users, 
@@ -15,13 +15,21 @@ import {
   Copy,
   Check,
   LogOut,
-  ShieldAlert
+  ShieldAlert,
+  ClipboardCheck,
+  MessageSquare
 } from 'lucide-react';
 
 import PlanCard from '../billing/PlanCard';
 import TeacherWorkbench from './TeacherWorkbench';
+import TeacherReviews from './TeacherReviews';
+import Conversations, { Initials } from '../../components/chat/Conversations';
+import Dialog from '../../components/Dialog';
+import { fetchUnread } from '../../api/portal';
+import RecruiterHub from './RecruiterHub';
 import AppShell, { PageHeader } from '../../components/AppShell';
 import { useI18n } from '../../i18n';
+import { BANNERS } from '../../assets/images';
 const PORTAL_SVC = import.meta.env?.VITE_PORTAL_SVC_URL || "http://localhost:5005";
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const CRIT_SHORT = { fluency_coherence: 'Flu', lexical_resource: 'Voc', grammar: 'Gra' };
@@ -65,7 +73,7 @@ const getStatusBadge = (statusColor, score, pathway) => {
 
   if (resolvedStatus === 'GREY') {
     return (
-      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600 border border-gray-200 whitespace-nowrap">
+      <span className="badge-gray whitespace-nowrap">
         Not assessed
       </span>
     );
@@ -83,24 +91,80 @@ const getStatusBadge = (statusColor, score, pathway) => {
   switch (resolvedStatus) {
     case 'GREEN':
       return (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 border border-green-200 whitespace-nowrap">
-          <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-green-600" /> On Track
+        <span className="badge-green whitespace-nowrap">
+          <CheckCircle2 className="h-3.5 w-3.5" /> On track
         </span>
       );
     case 'YELLOW':
       return (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap">
-          <HelpCircle className="w-3.5 h-3.5 mr-1 text-amber-600" /> Practice Needed
+        <span className="badge-amber whitespace-nowrap">
+          <HelpCircle className="h-3.5 w-3.5" /> Practice needed
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 border border-red-200 whitespace-nowrap">
-          <AlertCircle className="w-3.5 h-3.5 mr-1 text-red-600" /> Critical Gaps
+        <span className="badge-red whitespace-nowrap">
+          <AlertCircle className="h-3.5 w-3.5" /> Needs support
         </span>
       );
   }
 };
+
+// --- STUDENT TABLE CELLS (shared by the wide table and the narrow card list) ---
+function StudentName({ st }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <Initials name={st.full_name || st.email} />
+      <div className="min-w-0">
+        <p className="truncate font-semibold text-slate-900">
+          {st.full_name}{st.username && <span className="ml-1 text-xs font-normal text-slate-400">@{st.username}</span>}
+        </p>
+        <p className="truncate text-xs text-slate-500">{st.email}{st.role ? ` · ${st.role}` : ''}</p>
+      </div>
+    </div>
+  );
+}
+
+function LevelCell({ st }) {
+  const { primary, badge, color } = formatStudentCompetency(st.overall_score, st.pathway);
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span className="text-sm font-bold text-brand-700">{primary}</span>
+      <span className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${color}`}>{badge}</span>
+    </div>
+  );
+}
+
+function CriteriaCell({ st }) {
+  if (!st.criteria) return <span className="text-slate-400">—</span>;
+  return (
+    <span className="inline-flex flex-wrap gap-x-2 gap-y-0.5">
+      {Object.entries(CRIT_SHORT).map(([k, label]) => (
+        <span key={k} className="whitespace-nowrap">{label} <strong>{st.criteria[k] ?? '—'}</strong></span>
+      ))}
+    </span>
+  );
+}
+
+// Improvement index (thesis Eq. 3.9) needs three assessed sessions; until then show how far along the learner is.
+function ProgressCell({ st }) {
+  const { t } = useI18n();
+  const ii = st.improvement_index;
+  if (ii && typeof ii.value === 'number') {
+    return (
+      <span className={`whitespace-nowrap text-sm font-semibold ${ii.value >= 0 ? 'text-green-700' : 'text-red-700'}`}>
+        {ii.value >= 0 ? '+' : ''}{Math.round(ii.value * 100)}%
+      </span>
+    );
+  }
+  const n = Math.min(3, st.total_sessions || 0);
+  return (
+    <span className="inline-flex items-center gap-2 whitespace-nowrap text-xs text-slate-500" title={t('dash.improvementHelp')}>
+      <span className="flex gap-0.5">{[0, 1, 2].map((i) => <span key={i} className={`h-1.5 w-4 rounded-full ${i < n ? 'bg-brand-500' : 'bg-slate-200'}`} />)}</span>
+      {n}/3
+    </span>
+  );
+}
 
 export default function PortalDashboard({ user: propUser }) {
   const navigate = useNavigate();
@@ -108,13 +172,21 @@ export default function PortalDashboard({ user: propUser }) {
   
   const { t } = useI18n();
   const user = authUser || propUser;
-  const token = authToken || localStorage.getItem('token');
+  const token = authToken;
 
   const userRole = user?.role?.toLowerCase() || '';
   const isTeacher = userRole === 'teacher';
   const isRecruiter = userRole === 'recruiter';
 
   const [activeTab, setActiveTab] = useState(isRecruiter ? 'recruiter' : 'teacher');
+  const [params, setParams] = useSearchParams();
+  const teacherTab = ['classes', 'reviews', 'messages'].includes(params.get('tab')) ? params.get('tab') : 'classes';
+  const openTab = (k) => setParams(k === 'classes' ? {} : { tab: k });
+  const [reviewsWaiting, setReviewsWaiting] = useState(0);
+  const [unreadMsgs, setUnreadMsgs] = useState(0);
+  const [threadToOpen, setThreadToOpen] = useState(null);
+  const [rosters, setRosters] = useState({});
+  const [inviteError, setInviteError] = useState('');
 
   // Teacher State
   const [classrooms, setClassrooms] = useState([]);
@@ -127,14 +199,6 @@ export default function PortalDashboard({ user: propUser }) {
   const [inviteEmails, setInviteEmails] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);
 
-  // Recruiter State
-  const [candidates, setCandidates] = useState([]);
-  const [roleFilter, setRoleFilter] = useState('');
-  const [minScoreFilter, setMinScoreFilter] = useState(0);
-  const [requiredLevel, setRequiredLevel] = useState('B2');
-  const [searchInfo, setSearchInfo] = useState(null);
-
-  // Loading & Feedback
   const [loading, setLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
@@ -174,6 +238,7 @@ export default function PortalDashboard({ user: propUser }) {
       if (res.ok) {
         const data = await res.json();
         setStudents(data.students || []);
+        setRosters((r) => ({ ...r, [code]: (data.students || []).map((x) => ({ id: x.id, full_name: x.full_name, username: x.username, email: x.email })) }));
       }
     } catch (err) {
       console.error('Error fetching students:', err);
@@ -223,48 +288,23 @@ export default function PortalDashboard({ user: propUser }) {
           emails: emailList
         })
       });
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        showToast(`Invitations sent to ${emailList.length} student(s)`);
+        showToast(t('portal.invitesSent', { n: data.sent ?? emailList.length }));
         setInviteEmails('');
+        setInviteError('');
         setShowInviteModal(false);
+      } else {
+        setInviteError(data.error || t('chat.failed'));
       }
     } catch (err) {
-      showToast('Failed to send invitations');
-    }
-  };
-
-  const fetchCandidates = async () => {
-    if (!isRecruiter) return;
-    try {
-      setLoading(true);
-      const role = roleFilter.trim() || 'General role';
-      // the role's required CEFR level is saved, so the suitability score uses it
-      await fetch(`${PORTAL_SVC}/api/portal/recruiter/job-requirements`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ role_title: role, min_cefr: requiredLevel })
-      });
-      const res = await fetch(
-        `${PORTAL_SVC}/api/portal/recruiter/candidates?role=${encodeURIComponent(role)}&min_score=${minScoreFilter}`,
-        { headers: { 'Authorization': `Bearer ${token}` } }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        setCandidates(data.candidates || []);
-        setSearchInfo({ role: data.role_title, level: data.required_level, notice: data.notice });
-      }
-    } catch (err) {
-      console.error('Error fetching candidates:', err);
-    } finally {
-      setLoading(false);
+      setInviteError(t('chat.failed'));
     }
   };
 
   useEffect(() => {
     if (activeTab === 'teacher' && isTeacher) {
       fetchClassrooms();
-    } else if (activeTab === 'recruiter' && isRecruiter) {
-      fetchCandidates();
     }
   }, [activeTab, isTeacher, isRecruiter]);
 
@@ -273,6 +313,24 @@ export default function PortalDashboard({ user: propUser }) {
       fetchClassStudents(selectedClass.class_code);
     }
   }, [selectedClass]);
+
+  // unread messages and waiting reviews for the tab badges, also when the teacher is on another tab
+  useEffect(() => {
+    if (!isTeacher) return undefined;
+    const load = () => fetchUnread().then((r) => {
+      setUnreadMsgs(r.data.messages || 0);
+      if (typeof r.data.reviews_waiting === 'number') setReviewsWaiting(r.data.reviews_waiting);
+    }).catch(() => {});
+    load();
+    const id = setInterval(load, 30000);
+    return () => clearInterval(id);
+  }, [isTeacher]);
+
+  // "Message" on a student row: open (or start) the conversation in the Messages tab
+  const messageStudent = (st) => {
+    setThreadToOpen({ classCode: selectedClass?.class_code, learnerId: st.id });
+    openTab('messages');
+  };
 
   const copyCode = (code) => {
     navigator.clipboard.writeText(code);
@@ -283,6 +341,7 @@ export default function PortalDashboard({ user: propUser }) {
   return (
     <AppShell wide>
         <PageHeader
+          image={isTeacher ? BANNERS.teacher : BANNERS.recruiter}
           eyebrow={user?.role}
           title={isTeacher ? t('portal.teacherTitle') : t('portal.recruiterTitle')}
           subtitle={isTeacher ? t('portal.teacherText') : t('portal.recruiterText')}
@@ -295,307 +354,158 @@ export default function PortalDashboard({ user: propUser }) {
 
         {/* Toast Notification */}
         {toastMessage && (
-          <div className="mt-4 p-4 bg-indigo-50 border border-indigo-200 text-indigo-800 rounded-lg flex items-center justify-between">
+          <div role="status" className="mt-4 flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 shadow-card">
             <span>{toastMessage}</span>
             <button onClick={() => setToastMessage('')}><X className="w-4 h-4" /></button>
           </div>
         )}
 
-        {/* TEACHER PORTAL VIEW */}
-        {isTeacher && activeTab === 'teacher' && (
-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-4 gap-8">
-            
+        {/* TEACHER PORTAL VIEW: classes, review requests, messages */}
+        {isTeacher && (
+          <div className="tabbar mt-8 mb-6" role="tablist">
+            {[['classes', Users, null], ['reviews', ClipboardCheck, reviewsWaiting], ['messages', MessageSquare, unreadMsgs]].map(([k, Icon, n]) => (
+              <button key={k} role="tab" aria-selected={teacherTab === k} onClick={() => openTab(k)}
+                className={`tab ${teacherTab === k ? 'tab-active' : ''}`}>
+                <Icon size={16} />{t(`portal.tab.${k}`)}
+                {n ? <span className="tab-count-alert">{n}</span> : null}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {isTeacher && teacherTab === 'classes' && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
             {/* Sidebar */}
-            <div className="lg:col-span-1 card p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="section-title">{t('portal.classrooms')}</h2>
-                <button
-                  onClick={() => setShowCreateClassModal(true)}
-                  className="p-1.5 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg transition-colors"
-                  title="Create Classroom"
-                >
-                  <PlusCircle className="w-5 h-5" />
+            <div className="card h-fit overflow-hidden lg:col-span-1">
+              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                <h2 className="text-sm font-semibold text-slate-900">{t('portal.classrooms')} <span className="ml-1 font-normal text-slate-400">{classrooms.length}</span></h2>
+                <button onClick={() => setShowCreateClassModal(true)} className="btn-ghost btn-sm" title={t('portal.newClass')} aria-label={t('portal.newClass')}>
+                  <PlusCircle className="h-4 w-4" />
                 </button>
               </div>
-
               {classrooms.length === 0 ? (
-                <div className="text-center py-8 text-gray-500 text-sm">
-                  {t('portal.noClasses')}
-                </div>
+                <div className="px-4 py-8 text-center text-sm text-slate-500">{t('portal.noClasses')}</div>
               ) : (
-                <div className="space-y-2">
+                <ul className="divide-y divide-slate-100">
                   {classrooms.map((cls) => (
-                    <button
-                      key={cls.id}
-                      onClick={() => setSelectedClass(cls)}
-                      className={`w-full text-left p-3 rounded-lg border transition-all ${
-                        selectedClass?.id === cls.id
-                          ? 'border-indigo-600 bg-indigo-50/50 text-indigo-900 font-medium'
-                          : 'border-gray-200 hover:border-gray-300 bg-white text-gray-700'
-                      }`}
-                    >
-                      <div className="font-semibold text-sm">{cls.class_name}</div>
-                      <div className="text-xs text-gray-500 mt-1 flex items-center justify-between">
-                        <span>Code: <strong className="font-mono text-gray-800">{cls.class_code}</strong></span>
-                      </div>
-                    </button>
+                    <li key={cls.id}>
+                      <button onClick={() => setSelectedClass(cls)} aria-current={selectedClass?.id === cls.id ? 'true' : undefined}
+                        className={`block w-full border-l-2 px-4 py-3 text-left transition-colors ${selectedClass?.id === cls.id ? 'border-brand-600 bg-slate-50' : 'border-transparent hover:bg-slate-50'}`}>
+                        <div className="truncate text-sm font-semibold text-slate-900">{cls.class_name}</div>
+                        <div className="mt-0.5 text-xs text-slate-500">{t('portal.codeLabel')} <span className="font-mono text-slate-700">{cls.class_code}</span></div>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
             </div>
 
             {/* Main Classroom Panel */}
-            <div className="lg:col-span-3 card p-6">
+            <div className="card min-w-0 p-5 sm:p-6 lg:col-span-3">
               {selectedClass ? (
                 <>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-gray-200">
-                    <div>
-                      <h2 className="text-2xl font-bold text-gray-900">{selectedClass.class_name}</h2>
-                      <p className="text-sm text-gray-500 mt-0.5">{selectedClass.description || "No description provided."}</p>
+                  <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-center">
+                    <div className="min-w-0">
+                      <h2 className="text-lg font-semibold text-slate-900">{selectedClass.class_name}</h2>
+                      <p className="mt-0.5 text-sm text-slate-500">{selectedClass.description || t('portal.noDescription')}</p>
                     </div>
-
-                    <div className="mt-4 sm:mt-0 flex items-center gap-3">
-                      <div className="bg-gray-100 px-3 py-1.5 rounded-lg border border-gray-200 flex items-center gap-2">
-                        <span className="text-xs text-gray-500 font-medium">CODE:</span>
-                        <span className="font-mono font-bold text-indigo-600">{selectedClass.class_code}</span>
-                        <button onClick={() => copyCode(selectedClass.class_code)} className="text-gray-400 hover:text-gray-600">
-                          {copiedCode ? <Check className="w-4 h-4 text-green-600" /> : <Copy className="w-4 h-4" />}
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5">
+                        <span className="text-xs font-medium text-slate-500">{t('portal.codeLabel')}</span>
+                        <span className="font-mono text-sm font-semibold text-slate-900">{selectedClass.class_code}</span>
+                        <button onClick={() => copyCode(selectedClass.class_code)} className="text-slate-400 hover:text-slate-600" aria-label={t('portal.copyCode')}>
+                          {copiedCode ? <Check className="h-4 w-4 text-green-600" /> : <Copy className="h-4 w-4" />}
                         </button>
                       </div>
-
-                      <button
-                        onClick={() => setShowInviteModal(true)}
-                        className="flex items-center px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-semibold transition-colors"
-                      >
-                        <UserPlus className="w-4 h-4 mr-1.5" /> {t('portal.invite')}
-                      </button>
+                      <button onClick={() => setShowInviteModal(true)} className="btn-primary btn-sm"><UserPlus className="h-4 w-4" />{t('portal.invite')}</button>
                     </div>
                   </div>
 
-                  {/* Student Progress Table */}
+                  {/* Student progress: a table on wide screens, cards on narrow ones */}
                   <div className="mt-6">
-                    <h3 className="section-title mb-4">{t('portal.enrolled', { n: students.length })}</h3>
+                    <h3 className="mb-3 text-sm font-semibold text-slate-900">{t('portal.enrolled', { n: students.length })}</h3>
                     {loading ? (
-                      <div className="text-center py-12 text-gray-500">Loading student profiles...</div>
+                      <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-14" />)}</div>
                     ) : students.length === 0 ? (
-                      <div className="text-center py-12 bg-gray-50 rounded-lg border border-dashed border-gray-300">
-                        <Mail className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                        <p className="text-gray-600 text-sm">{t('portal.noStudents')}</p>
+                      <div className="rounded-lg border border-dashed border-slate-300 py-12 text-center">
+                        <Mail className="mx-auto mb-2 h-8 w-8 text-slate-400" />
+                        <p className="text-sm text-slate-600">{t('portal.noStudents')}</p>
                       </div>
                     ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
-                          <thead>
-                            <tr className="border-b border-gray-200 text-xs font-semibold text-gray-500 uppercase">
-                              <th className="py-3 px-4">Student</th>
-                              <th className="py-3 px-4">Pathway</th>
-                              <th className="py-3 px-4">Overall Level</th>
-                              <th className="py-3 px-4">Status</th>
-                              <th className="py-3 px-4" title="Recent averages: fluency, vocabulary, grammar">Criteria</th>
-                              <th className="py-3 px-4" title="Normalised gain since the first assessment">Progress</th>
-                              <th className="py-3 px-4">Primary Weakness</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-100 text-sm">
-                            {students.map((st) => (
-                              <tr key={st.id} className="hover:bg-gray-50/80">
-                                <td className="py-3 px-4 font-semibold text-gray-900 whitespace-nowrap">{st.full_name}</td>
-                                <td className="py-3 px-4 whitespace-nowrap">
-                                  <span className="text-xs font-bold px-2.5 py-1 bg-gray-100 rounded-md text-gray-700">
-                                    {st.pathway}
-                                  </span>
-                                </td>
-                                <td className="py-3 px-4 whitespace-nowrap">
-                                  {(() => {
-                                    const { primary, badge, color } = formatStudentCompetency(st.overall_score, st.pathway);
-                                    return (
-                                      <div className="flex items-center gap-2">
-                                        <span className="text-sm font-bold text-indigo-600">{primary}</span>
-                                        <span className={`px-2 py-0.5 text-xs font-semibold rounded-md border ${color}`}>
-                                          {badge}
-                                        </span>
-                                      </div>
-                                    );
-                                  })()}
-                                </td>
-                                <td className="py-3 px-4 whitespace-nowrap">
-                                  {getStatusBadge(st.status_color, st.overall_score, st.pathway)}
-                                  {st.pending_review > 0 && (
-                                    <span className="ml-2 text-xs font-semibold text-amber-700">{st.pending_review} to review</span>
-                                  )}
-                                </td>
-                                <td className="py-3 px-4 whitespace-nowrap text-xs text-gray-700">
-                                  {st.criteria ? Object.entries(CRIT_SHORT).map(([k, label]) => (
-                                    <span key={k} className="mr-2">{label} <strong>{st.criteria[k] ?? '—'}</strong></span>
-                                  )) : '—'}
-                                </td>
-                                <td className="py-3 px-4 whitespace-nowrap text-xs">
-                                  {st.improvement_index ? (
-                                    <span className={st.improvement_index.value >= 0 ? 'text-green-700 font-semibold' : 'text-red-700 font-semibold'}>
-                                      {st.improvement_index.value >= 0 ? '+' : ''}{Math.round(st.improvement_index.value * 100)}%
-                                    </span>
-                                  ) : <span className="text-gray-400">—</span>}
-                                </td>
-                                <td className="py-3 px-4 text-gray-600 text-xs leading-relaxed max-w-sm">
-                                  {st.weakness}
-                                </td>
+                      <>
+                        <div className="hidden overflow-x-auto xl:block">
+                          <table className="w-full min-w-[60rem] border-collapse text-left">
+                            <thead>
+                              <tr className="border-b border-slate-200 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <th className="whitespace-nowrap px-3 py-3">{t('portal.colStudent')}</th>
+                                <th className="whitespace-nowrap px-3 py-3">{t('portal.colLevel')}</th>
+                                <th className="whitespace-nowrap px-3 py-3">{t('portal.colStatus')}</th>
+                                <th className="whitespace-nowrap px-3 py-3" title={t('portal.colCriteriaHelp')}>{t('portal.colCriteria')}</th>
+                                <th className="whitespace-nowrap px-3 py-3" title={t('portal.colProgressHelp')}>{t('portal.colProgress')}</th>
+                                <th className="px-3 py-3">{t('portal.colWeakness')}</th>
+                                <th className="px-3 py-3"><span className="sr-only">{t('portal.colActions')}</span></th>
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100 text-sm">
+                              {students.map((st) => (
+                                <tr key={st.id} className="align-top hover:bg-slate-50/80">
+                                  <td className="px-3 py-3"><StudentName st={st} /></td>
+                                  <td className="whitespace-nowrap px-3 py-3"><LevelCell st={st} /></td>
+                                  <td className="whitespace-nowrap px-3 py-3">
+                                    {getStatusBadge(st.status_color, st.overall_score, st.pathway)}
+                                    {st.pending_review > 0 && <div className="mt-1 text-xs font-semibold text-amber-700">{t('portal.toReview', { n: st.pending_review })}</div>}
+                                  </td>
+                                  <td className="whitespace-nowrap px-3 py-3 text-xs text-slate-700"><CriteriaCell st={st} /></td>
+                                  <td className="whitespace-nowrap px-3 py-3"><ProgressCell st={st} /></td>
+                                  <td className="max-w-xs px-3 py-3 text-xs leading-relaxed text-slate-600">{st.weakness}</td>
+                                  <td className="px-3 py-3"><button onClick={() => messageStudent(st)} className="btn-ghost btn-sm" title={t('portal.messageStudent')}><MessageSquare size={15} /></button></td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        <ul className="space-y-3 xl:hidden">
+                          {students.map((st) => (
+                            <li key={st.id} className="rounded-xl border border-slate-200 p-4">
+                              <div className="flex items-start justify-between gap-3">
+                                <StudentName st={st} />
+                                <button onClick={() => messageStudent(st)} className="btn-ghost btn-sm shrink-0" aria-label={t('portal.messageStudent')}><MessageSquare size={15} /></button>
+                              </div>
+                              <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                                <div><dt className="text-xs text-slate-500">{t('portal.colLevel')}</dt><dd className="mt-0.5"><LevelCell st={st} /></dd></div>
+                                <div><dt className="text-xs text-slate-500">{t('portal.colStatus')}</dt><dd className="mt-0.5">{getStatusBadge(st.status_color, st.overall_score, st.pathway)}</dd></div>
+                                <div><dt className="text-xs text-slate-500">{t('portal.colCriteria')}</dt><dd className="mt-0.5 text-xs"><CriteriaCell st={st} /></dd></div>
+                                <div><dt className="text-xs text-slate-500">{t('portal.colProgress')}</dt><dd className="mt-0.5"><ProgressCell st={st} /></dd></div>
+                              </dl>
+                              {st.weakness && <p className="mt-3 text-xs text-slate-600"><span className="font-semibold">{t('portal.colWeakness')}:</span> {st.weakness}</p>}
+                            </li>
+                          ))}
+                        </ul>
+                      </>
                     )}
                   </div>
                 </>
               ) : (
-                <div className="text-center py-20 text-gray-400">
-                  {t('portal.selectClass')}
-                </div>
+                <div className="py-20 text-center text-sm text-slate-500">{t('portal.selectClass')}</div>
               )}
             </div>
           </div>
         )}
 
-        {/* Review queue and student messages */}
-        {isTeacher && activeTab === 'teacher' && (
-          <TeacherWorkbench token={token} teacherId={user?.id}
-            onReviewed={() => selectedClass && fetchClassStudents(selectedClass.class_code)} />
-        )}
-
-        {/* RECRUITER PORTAL VIEW */}
-        {isRecruiter && activeTab === 'recruiter' && (
-          <div className="mt-8 space-y-6">
-            <div className="card p-5 flex flex-col md:flex-row gap-4 items-center justify-between">
-              <div className="flex-1 w-full md:w-auto flex gap-4">
-                <div className="flex-1">
-                  <label className="label">{t('portal.targetRole')}</label>
-                  <input
-                    type="text"
-                    value={roleFilter}
-                    placeholder="e.g. Customer Service Executive"
-                    onChange={(e) => setRoleFilter(e.target.value)}
-                    className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="label">{t('portal.requiredLevel')}</label>
-                  <select
-                    value={requiredLevel}
-                    onChange={(e) => setRequiredLevel(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-                  >
-                    {LEVELS.map((l) => <option key={l} value={l}>CEFR {l}</option>)}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="label">{t('portal.minScore')}</label>
-                  <select
-                    value={minScoreFilter}
-                    onChange={(e) => setMinScoreFilter(Number(e.target.value))}
-                    className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-                  >
-                    <option value={0}>All Scores</option>
-                    <option value={50}>50+ (Basic)</option>
-                    <option value={70}>70+ (Competent)</option>
-                    <option value={85}>85+ (Advanced)</option>
-                  </select>
-                </div>
-              </div>
-
-              <button
-                onClick={fetchCandidates}
-                className="w-full md:w-auto px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg text-sm flex items-center justify-center transition-colors"
-              >
-                <Search className="w-4 h-4 mr-2" /> {t('portal.search')}
-              </button>
-            </div>
-
-            {/* Candidates Grid */}
-            <div>
-              <h2 className="section-title mb-1">{t('portal.pool')}</h2>
-              <p className="text-xs text-gray-500 mb-4">
-                {searchInfo ? `Suitability for "${searchInfo.role}" (requires CEFR ${searchInfo.level}). ` : ''}
-                Only learners who chose to be visible to recruiters are listed. Scores are practice estimates from
-                three criteria (pronunciation is not scored), not official test results.
-              </p>
-              {loading ? (
-                <div className="text-center py-16 text-gray-500">Searching candidate profiles...</div>
-              ) : candidates.length === 0 ? (
-                <div className="text-center py-16 bg-white rounded-xl border border-gray-200 text-gray-500">
-                  {t('portal.noCandidates')}
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {candidates.map((cand) => (
-                    <div key={cand.user_id} className="card p-5 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <h3 className="font-bold text-gray-900 text-md">{cand.name || cand.email.split('@')[0]}</h3>
-                            <p className="text-xs text-gray-500">{cand.email} · {cand.total_sessions || 0} assessments</p>
-                          </div>
-                          {cand.is_match && (
-                            <span className="px-2 py-1 bg-indigo-50 text-indigo-700 font-semibold text-xs rounded border border-indigo-200">
-                              {t('portal.meetsLevel')}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="mt-4 grid grid-cols-2 gap-3 bg-gray-50 p-3 rounded-lg border border-gray-100">
-                          <div>
-                            <span className="text-xs text-gray-400 block">PATHWAY</span>
-                            <span className="font-semibold text-sm text-gray-800">{cand.pathway}</span>
-                          </div>
-                          <div>
-                            <span className="text-xs text-gray-400 block">GRADE / BAND</span>
-                            <span className="font-bold text-sm text-indigo-600">{cand.grade_label}</span>
-                          </div>
-                        </div>
-
-                        <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
-                          <span>Overall Level:</span>
-                          <span className="font-bold text-gray-900">
-                            {formatStudentCompetency(cand.overall_score, cand.pathway).primary}
-                          </span>
-                        </div>
-
-                        <div className="mt-2">
-                          {getStatusBadge(cand.status_color, cand.overall_score, cand.pathway)}
-                        </div>
-
-                        {cand.suitability && (
-                          <div className="mt-3" title={cand.suitability.method}>
-                            <div className="flex justify-between text-xs mb-1">
-                              <span className="text-gray-500">Suitability · {cand.suitability.verdict}</span>
-                              <span className="font-bold text-gray-900">{cand.suitability.score}/100</span>
-                            </div>
-                            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                              <div className={`h-2 ${cand.suitability.score >= 100 ? 'bg-green-500' : cand.suitability.score >= 65 ? 'bg-amber-500' : 'bg-red-500'}`}
-                                style={{ width: `${cand.suitability.score}%` }} />
-                            </div>
-                            <p className="text-[11px] text-gray-500 mt-1">
-                              Level {cand.suitability.candidate_level} vs required {cand.suitability.required_level}
-                              {cand.suitability.weakest_criterion ? ` · weakest: ${cand.suitability.weakest_criterion.replace('_', ' ')}` : ''}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between">
-                        <span className="text-xs text-gray-400">Target: {cand.target_job_role}</span>
-                        <button onClick={() => navigate(`/recruiter/candidate/${cand.user_id}?role=${encodeURIComponent(cand.target_job_role || '')}`)} className="text-xs font-bold text-indigo-600 hover:text-indigo-800">
-                          {t('portal.viewReport')} →
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+        {isTeacher && teacherTab === 'reviews' && (
+          <div className="space-y-6">
+            <TeacherReviews initial={params.get('request')} onCount={setReviewsWaiting} />
+            <TeacherWorkbench token={token} onReviewed={() => selectedClass && fetchClassStudents(selectedClass.class_code)} />
           </div>
         )}
+
+        {isTeacher && teacherTab === 'messages' && (
+          <Conversations side="teacher" classes={classrooms} students={rosters} initialThread={params.get('thread') || threadToOpen}
+            height="h-[min(44rem,calc(100dvh-12rem))]" onUnread={setUnreadMsgs} />
+        )}
+
+        {/* RECRUITER: requirements, applicants verified from their links, the opted-in pool, requests */}
+        {isRecruiter && activeTab === 'recruiter' && <RecruiterHub />}
 
         {/* Access Fallback */}
         {!isTeacher && !isRecruiter && (
@@ -608,100 +518,41 @@ export default function PortalDashboard({ user: propUser }) {
           </div>
         )}
 
-      {/* Modal: Create Class */}
-      {showCreateClassModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <h3 className="text-lg font-bold text-gray-900">Create New Classroom</h3>
-              <button onClick={() => setShowCreateClassModal(false)}><X className="w-5 h-5 text-gray-400" /></button>
-            </div>
-
-            <form onSubmit={handleCreateClass} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">CLASSROOM NAME</label>
-                <input
-                  type="text"
-                  required
-                  value={newClassName}
-                  onChange={(e) => setNewClassName(e.target.value)}
-                  placeholder="e.g. Advanced Business English - Section A"
-                  className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">DESCRIPTION (OPTIONAL)</label>
-                <textarea
-                  rows={3}
-                  value={newClassDesc}
-                  onChange={(e) => setNewClassDesc(e.target.value)}
-                  placeholder="Brief summary of syllabus or targets..."
-                  className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                />
-              </div>
-
-              <div className="pt-2 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateClassModal(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-semibold"
-                >
-                  Create Classroom
-                </button>
-              </div>
-            </form>
+      {/* Create a class */}
+      <Dialog open={showCreateClassModal} onClose={() => setShowCreateClassModal(false)} title={t('portal.createTitle')} icon={PlusCircle}>
+        <form onSubmit={handleCreateClass} className="space-y-4">
+          <div>
+            <label className="label" htmlFor="new-class-name">{t('portal.className')}</label>
+            <input id="new-class-name" type="text" required maxLength={100} value={newClassName} onChange={(e) => setNewClassName(e.target.value)}
+              placeholder={t('portal.classNamePh')} className="input" />
           </div>
-        </div>
-      )}
-
-      {/* Modal: Invite Students */}
-      {showInviteModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <h3 className="text-lg font-bold text-gray-900">Invite Students to {selectedClass?.class_code}</h3>
-              <button onClick={() => setShowInviteModal(false)}><X className="w-5 h-5 text-gray-400" /></button>
-            </div>
-
-            <form onSubmit={handleSendInvites} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">STUDENT EMAILS (COMMA SEPARATED)</label>
-                <textarea
-                  rows={4}
-                  required
-                  value={inviteEmails}
-                  onChange={(e) => setInviteEmails(e.target.value)}
-                  placeholder="student1@university.edu, student2@university.edu"
-                  className="w-full px-3.5 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                />
-              </div>
-
-              <div className="pt-2 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowInviteModal(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-sm font-semibold flex items-center"
-                >
-                  <Mail className="w-4 h-4 mr-1.5" /> Send Invites
-                </button>
-              </div>
-            </form>
+          <div>
+            <label className="label" htmlFor="new-class-desc">{t('portal.classDesc')}</label>
+            <textarea id="new-class-desc" rows={3} value={newClassDesc} onChange={(e) => setNewClassDesc(e.target.value)} placeholder={t('portal.classDescPh')} className="input resize-y" />
           </div>
-        </div>
-      )}
+          <div className="flex justify-end gap-3 pt-1">
+            <button type="button" onClick={() => setShowCreateClassModal(false)} className="btn-secondary">{t('common.cancel')}</button>
+            <button type="submit" className="btn-primary">{t('portal.createButton')}</button>
+          </div>
+        </form>
+      </Dialog>
+
+      {/* Invite learners: Linguify e-mails the class code on the teacher's behalf */}
+      <Dialog open={showInviteModal} onClose={() => setShowInviteModal(false)} title={t('portal.inviteTitle', { code: selectedClass?.class_code })} icon={UserPlus}>
+        <form onSubmit={handleSendInvites} className="space-y-4">
+          <div>
+            <label className="label" htmlFor="invite-emails">{t('portal.inviteEmails')}</label>
+            <textarea id="invite-emails" rows={4} required value={inviteEmails} onChange={(e) => setInviteEmails(e.target.value)}
+              placeholder="student1@school.lk, student2@gmail.com" className="input resize-y" />
+            <p className="hint">{t('portal.inviteHint')}</p>
+          </div>
+          {inviteError && <p className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{inviteError}</p>}
+          <div className="flex justify-end gap-3 pt-1">
+            <button type="button" onClick={() => setShowInviteModal(false)} className="btn-secondary">{t('common.cancel')}</button>
+            <button type="submit" className="btn-primary"><Mail className="h-4 w-4" />{t('portal.sendInvites')}</button>
+          </div>
+        </form>
+      </Dialog>
     </AppShell>
   );
 }

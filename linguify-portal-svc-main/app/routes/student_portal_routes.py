@@ -125,16 +125,17 @@ def contact_teacher():
     db.session.commit()
 
     # Attempt to fetch teacher email from Identity Service or fallback
-    teacher_email = "teacher@linguify.ai"
+    teacher_email, wants = "teacher@linguify.ai", True
     try:
         res = requests.get(f"{IDENTITY_SVC}/api/auth/user/{classroom.teacher_id}", timeout=5, headers=internal_headers())
         if res.status_code == 200:
             teacher_email = res.json().get("email", teacher_email)
+            wants = (res.json().get("notify") or {}).get("teacher_messages", True)
     except Exception:
         pass
 
-    # Send email notification to teacher
-    email_svc.send_teacher_inquiry(
+    # Send email notification to teacher (unless they switched these e-mails off in Settings)
+    wants and email_svc.send_teacher_inquiry(
         teacher_email=teacher_email,
         student_email=student_email,
         class_name=classroom.class_name,
@@ -142,6 +143,9 @@ def contact_teacher():
         message_body=message
     )
 
+    from app.routes.account_routes import notice
+    notice(classroom.teacher_id, "teacher_messages", f"New message from a learner in {classroom.class_name}",
+           subject[:200], "/portal")
     return jsonify({"message": "Message sent successfully to your instructor!"}), 201
 
 @student_portal_bp.route('/inquiries/<teacher_id>', methods=['GET'])
@@ -153,6 +157,19 @@ def get_teacher_inquiries(teacher_id):
         return jsonify({"error": "Not found"}), 404
     inquiries = TeacherInquiry.query.filter_by(teacher_id=teacher_id).order_by(TeacherInquiry.created_at.desc()).all()
     return jsonify({"inquiries": [i.to_dict() for i in inquiries]}), 200
+
+
+def _wants_mail(email, kind):
+    """The learner's e-mail preference (Settings); e-mail is sent when it cannot be looked up."""
+    try:
+        res = requests.get(f"{IDENTITY_SVC}/api/auth/admin/users", params={"q": email, "per_page": 5}, timeout=5,
+                           headers=internal_headers())
+        for u in (res.json().get("users") or []) if res.status_code == 200 else []:
+            if u.get("email") == email:
+                return (u.get("notify") or {}).get(kind, True)
+    except Exception:  # noqa: BLE001
+        pass
+    return True
 
 
 @student_portal_bp.route('/inquiries/<inquiry_id>/reply', methods=['POST'])
@@ -169,8 +186,12 @@ def reply_to_inquiry(inquiry_id):
     inquiry.replied_at = datetime.utcnow()
     db.session.commit()
     classroom = Classroom.query.filter_by(class_code=inquiry.class_code).first()
-    email_svc.send_inquiry_reply(inquiry.student_email, classroom.class_name if classroom else inquiry.class_code,
-                                 inquiry.subject, inquiry.reply)
+    if _wants_mail(inquiry.student_email, "teacher_messages"):
+        email_svc.send_inquiry_reply(inquiry.student_email, classroom.class_name if classroom else inquiry.class_code,
+                                     inquiry.subject, inquiry.reply)
+    from app.routes.account_routes import notice
+    notice(None, "teacher_messages", "Your teacher replied",
+           f"Re: {inquiry.subject}"[:200], "/dashboard", email=inquiry.student_email)
     return jsonify({"message": "Reply sent", "inquiry": inquiry.to_dict()}), 200
 
 

@@ -59,6 +59,8 @@ def health():
 @app.route("/", defaults={"path": ""}, methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
 @app.route("/<path:path>", methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"])
 def entry(path):
+    if "/internal/" in "/" + path + "/":  # service-to-service endpoints (e.g. /api/auth/internal/...) stay private
+        return {"error": "Not found"}, 404
     url = target("/" + path)
     if url:
         return forward(url)
@@ -69,10 +71,26 @@ def entry(path):
     return send_from_directory(DIST, "index.html")  # client-side routes such as /dashboard
 
 
+LOOPBACK = {"127.0.0.1", "::1"}
+
+
+def client():
+    """The visitor's address and scheme. Behind the Cloudflare Tunnel every request arrives from cloudflared on
+    this PC, so the visitor's own address is taken from CF-Connecting-IP; that header is trusted only on
+    loopback connections, so a device on the network cannot fake it. Per-address limits (contact form,
+    password reset) then apply to each visitor, not to everyone at once."""
+    remote = request.remote_addr or ""
+    cf_ip = request.headers.get("CF-Connecting-IP", "").strip()
+    if remote in LOOPBACK and cf_ip:
+        return cf_ip, "https"
+    return remote, request.scheme
+
+
 def forward(url):
     headers = {k: v for k, v in request.headers if k.lower() not in HOP}
-    headers["X-Forwarded-For"] = request.remote_addr or ""
-    headers["X-Forwarded-Proto"] = request.scheme
+    ip, scheme = client()
+    headers["X-Forwarded-For"] = ip
+    headers["X-Forwarded-Proto"] = scheme
     try:
         r = session.request(request.method, url, params=request.args, data=request.get_data(),
                             headers=headers, allow_redirects=False, timeout=300, stream=True)
