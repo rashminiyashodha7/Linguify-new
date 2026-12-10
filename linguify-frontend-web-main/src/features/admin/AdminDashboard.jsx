@@ -105,7 +105,7 @@ export default function AdminDashboard() {
           {data && tab === 'quality' && <QualityTab data={data} onOpenTab={openTab} />}
           {tab === 'feedback' && <FeedbackTab onOpenUser={openUser} initialView={params.get('view')} key={params.get('view') || 'fb'} />}
           {tab === 'activity' && <ActivityTab />}
-          {data && tab === 'system' && <SystemTab data={data} />}
+          {data && tab === 'system' && <SystemTab data={data} onChanged={load} />}
         </div>
       </div>
       {openUserId && <UserDetail userId={openUserId} me={user?.id} onClose={closeUser} onChanged={load} />}

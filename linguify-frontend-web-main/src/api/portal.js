@@ -114,3 +114,10 @@ export function saveBlob(res, fallback = 'download') {
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
+// Join requests: a learner asks a known teacher (exact e-mail or @username) to add them to a class
+export const findTeacher = (q) => api.get(`${C}/teachers/find`, { params: { q } });
+export const requestToJoin = (classId, message) => api.post(`${C}/join-requests`, { class_id: classId, message });
+export const fetchJoinRequests = () => api.get(`${C}/join-requests`);
+export const cancelJoinRequest = (id) => api.delete(`${C}/join-requests/${id}`);
+export const decideJoinRequest = (id, decision) => api.post(`${C}/join-requests/${id}/decide`, { decision });

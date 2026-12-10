@@ -28,7 +28,7 @@ import CareerProfile from '../learner/CareerProfile';
 import { savePdf } from '../reports/download';
 import { clearSession } from '../../utils/session';
 import { BANNERS } from '../../assets/images';
-import { strength, PasswordInput, StrengthMeter, MatchHint } from '../../components/PasswordField';
+import { strength, PasswordInput, StrengthMeter, MatchHint, passwordProblem } from '../../components/PasswordField';
 
 const errText = (e, fallback) => e?.response?.data?.error || fallback;
 const fmt = (d) => (d ? new Date(d).toLocaleString() : '—');
@@ -245,7 +245,7 @@ export { strength };  // kept for older imports; lives in components/PasswordFie
 
 function PasswordForm() {
   const { t } = useI18n();
-  const { saveAuthData } = useAuth();
+  const { user, saveAuthData } = useAuth();
   const [f, setF] = useState({ current: '', next: '', again: '' });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
@@ -268,10 +268,10 @@ function PasswordForm() {
       <div>
         <label className="label" htmlFor="pw-n">{t('set.pwNew')}</label>
         <PasswordInput id="pw-n" value={f.next} autoComplete="new-password" onChange={(e) => setF({ ...f, next: e.target.value })} />
-        <StrengthMeter value={f.next} />
+        <StrengthMeter value={f.next} touched={f.again.length > 0} context={{ email: user?.email, name: user?.full_name, username: user?.username }} />
       </div>
       <div><label className="label" htmlFor="pw-a">{t('set.pwAgain')}</label><PasswordInput id="pw-a" value={f.again} autoComplete="new-password" onChange={(e) => setF({ ...f, again: e.target.value })} /><MatchHint a={f.next} b={f.again} /></div>
-      <div><button disabled={busy || !f.current || f.next.length < 8} className="btn-primary">{busy ? <Loader2 size={16} className="animate-spin" /> : <KeyRound size={16} />}{t('set.pwChange')}</button></div>
+      <div><button disabled={busy || !f.current || !!passwordProblem(f.next, { email: user?.email, name: user?.full_name, username: user?.username })} className="btn-primary">{busy ? <Loader2 size={16} className="animate-spin" /> : <KeyRound size={16} />}{t('set.pwChange')}</button></div>
       <Msg msg={msg} />
     </form>
   );

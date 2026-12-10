@@ -32,7 +32,7 @@ from datetime import datetime, timedelta
 import requests
 from flask import Blueprint, jsonify, request
 
-from app.models import ClassMessage, Classroom, MessageReport, ReviewRequest, TeacherInquiry, db
+from app.models import ClassJoinRequest, ClassMessage, Classroom, MessageReport, ReviewRequest, TeacherInquiry, db
 from app.services.email_service import EmailService
 from app.utils.auth_check import internal_headers, require_roles
 
@@ -619,3 +619,170 @@ def submit_review(req_id):
                                      f"Review of your assessment ({(rr.summary or {}).get('date')})",
                                      feedback["overall"], teacher_name=tname)
     return jsonify({"request": rr.to_dict()}), 200
+
+
+# --- join requests: a learner asks a teacher they know to add them to a class -----------------------------------
+# The learner finds the teacher only by their exact e-mail or @username (no browsing of teachers), sees the names of
+# that teacher's classes (never the codes, so the teacher's approval cannot be skipped) and sends a request with an
+# optional note. The teacher approves (the learner is enrolled, as with a class code) or declines.
+
+MAX_PENDING = 5            # open requests one learner may have at a time
+DECLINE_WAIT = timedelta(days=7)
+LOOKUPS_PER_HOUR = 20
+_lookups = {}
+
+
+def _lookup_allowed(user_id):
+    now = datetime.utcnow()
+    recent = [t for t in _lookups.get(user_id, []) if now - t < timedelta(hours=1)]
+    if len(recent) >= LOOKUPS_PER_HOUR:
+        _lookups[user_id] = recent
+        return False
+    _lookups[user_id] = recent + [now]
+    return True
+
+
+def _class_public(c):
+    return {"id": c.id, "class_name": c.class_name, "description": c.description}
+
+
+@classroom_bp.route('/teachers/find', methods=['GET'])
+@require_roles(*LEARNERS)
+def find_teacher():
+    me, _ = _me()
+    q = str(request.args.get("q") or "").strip()
+    if len(q) < 3:
+        return _err("Enter your teacher's e-mail address or @username.")
+    if not _lookup_allowed(me):
+        return _err("Too many searches. Please try again in an hour.", 429)
+    try:
+        res = requests.get(f"{IDENTITY_SVC}/api/auth/internal/find-teacher", params={"q": q}, timeout=10,
+                           headers=internal_headers())
+        teacher = res.json().get("teacher") if res.status_code == 200 else None
+    except (requests.RequestException, ValueError):
+        return _err("The class service is not available right now.", 503)
+    if not teacher:
+        return _err("No teacher account has that e-mail address or username. Check it with your teacher.", 404,
+                    code="not_found")
+    codes = _enrolled_codes(me) or {}
+    classes = Classroom.query.filter_by(teacher_id=teacher["id"]).order_by(Classroom.created_at.desc()).all()
+    mine = {r.class_id: r for r in ClassJoinRequest.query.filter_by(learner_id=me, teacher_id=teacher["id"])
+            .order_by(ClassJoinRequest.created_at).all()}
+    out = []
+    for c in classes:
+        r = mine.get(c.id)
+        out.append({**_class_public(c), "member": c.class_code in codes,
+                    "request": {"id": r.id, "status": r.status} if r else None})
+    return jsonify({"teacher": _teacher_card(teacher), "classes": out}), 200
+
+
+@classroom_bp.route('/join-requests', methods=['POST'])
+@require_roles(*LEARNERS)
+def create_join_request():
+    me, _ = _me()
+    data = request.get_json() or {}
+    c = Classroom.query.get(str(data.get("class_id") or ""))
+    if not c:
+        return _err("Class not found.", 404)
+    codes = _enrolled_codes(me)
+    if codes is None:
+        return _err("The class service is not available right now.", 503)
+    if c.class_code in codes:
+        return _err("You are already in this class.", 409)
+    earlier = ClassJoinRequest.query.filter_by(learner_id=me, class_id=c.id).order_by(
+        ClassJoinRequest.created_at.desc()).first()
+    if earlier and earlier.status == "pending":
+        return _err("You have already asked to join this class. Please wait for the teacher.", 409)
+    if earlier and earlier.status == "declined" and earlier.decided_at and \
+            datetime.utcnow() - earlier.decided_at < DECLINE_WAIT:
+        return _err("The teacher declined your request recently. You can ask again after 7 days, or ask the teacher "
+                    "for the class code.", 409)
+    if ClassJoinRequest.query.filter_by(learner_id=me, status="pending").count() >= MAX_PENDING:
+        return _err(f"You can have at most {MAX_PENDING} open requests. Cancel one or wait for an answer.", 409)
+    note = _clean(str(data.get("message") or ""), 500) or None
+    r = ClassJoinRequest(learner_id=me, teacher_id=c.teacher_id, class_id=c.id, message=note)
+    db.session.add(r)
+    db.session.commit()
+    learner = _users([me]).get(me)
+    _notify(c.teacher_id, "teacher_messages", f"{display_name(learner)} asked to join {c.class_name}",
+            note or "Approve or decline the request in your classes.", "/portal?requests=1")
+    return jsonify({"request": r.to_dict()}), 201
+
+
+@classroom_bp.route('/join-requests', methods=['GET'])
+@require_roles(*EVERYONE)
+def list_join_requests():
+    me, role = _me()
+    if role == "Teacher":
+        rows = ClassJoinRequest.query.filter_by(teacher_id=me, status="pending").order_by(
+            ClassJoinRequest.created_at).all()
+        people = _users([r.learner_id for r in rows])
+    else:
+        rows = ClassJoinRequest.query.filter_by(learner_id=me).order_by(
+            ClassJoinRequest.created_at.desc()).limit(50).all()
+        people = _users([r.teacher_id for r in rows])
+    classes = {c.id: c for c in Classroom.query.filter(
+        Classroom.id.in_([r.class_id for r in rows] or [""])).all()}
+    out = []
+    for r in rows:
+        c = classes.get(r.class_id)
+        if not c:
+            continue
+        item = {**r.to_dict(), "class": _class_public(c)}
+        if role == "Teacher":
+            item["learner"] = _learner_card(people.get(r.learner_id))
+            item["class"]["class_code"] = c.class_code
+        else:
+            item["teacher"] = _teacher_card(people.get(r.teacher_id))
+        out.append(item)
+    return jsonify({"requests": out}), 200
+
+
+@classroom_bp.route('/join-requests/<req_id>', methods=['DELETE'])
+@require_roles(*LEARNERS)
+def cancel_join_request(req_id):
+    me, _ = _me()
+    r = ClassJoinRequest.query.get(req_id)
+    if not r or r.learner_id != me:
+        return _err("Not found", 404)
+    if r.status != "pending":
+        return _err("Only an open request can be cancelled.", 409)
+    r.status, r.decided_at = "cancelled", datetime.utcnow()
+    db.session.commit()
+    return jsonify({"request": r.to_dict()}), 200
+
+
+@classroom_bp.route('/join-requests/<req_id>/decide', methods=['POST'])
+@require_roles('Teacher')
+def decide_join_request(req_id):
+    me, _ = _me()
+    r = ClassJoinRequest.query.get(req_id)
+    if not r or r.teacher_id != me:
+        return _err("Not found", 404)
+    if r.status != "pending":
+        return _err("This request was already answered or cancelled.", 409)
+    decision = str((request.get_json() or {}).get("decision") or "")
+    if decision not in ("approve", "decline"):
+        return _err("decision must be approve or decline")
+    c = Classroom.query.get(r.class_id)
+    if not c or c.teacher_id != me:
+        return _err("Class not found.", 404)
+    if decision == "approve":
+        try:
+            res = requests.post(f"{IDENTITY_SVC}/api/auth/internal/enroll", timeout=10, headers=internal_headers(),
+                                json={"user_id": r.learner_id, "class_code": c.class_code})
+        except requests.RequestException:
+            return _err("The class service is not available right now.", 503)
+        if res.status_code not in (200, 201):
+            return _err("This learner account cannot be added to a class.", 409)
+    r.status, r.decided_at = ("approved" if decision == "approve" else "declined"), datetime.utcnow()
+    db.session.commit()
+    teacher = _users([me]).get(me)
+    tname = display_name(teacher, "Your teacher")
+    if decision == "approve":
+        _notify(r.learner_id, "teacher_messages", f"{tname} added you to {c.class_name}",
+                "You can now message the teacher and share your assessments with them.", "/classes")
+    else:
+        _notify(r.learner_id, "teacher_messages", f"{tname} declined your request to join {c.class_name}",
+                "Ask your teacher for the class code if you think this was a mistake.", "/classes?tab=classes")
+    return jsonify({"request": r.to_dict()}), 200

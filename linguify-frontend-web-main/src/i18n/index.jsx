@@ -29,6 +29,9 @@ import classroomTa from './classroom.ta';
 import siteEn from './site.en';
 import siteSi from './site.si';
 import siteTa from './site.ta';
+import payEn from './pay.en';
+import paySi from './pay.si';
+import payTa from './pay.ta';
 
 // Interface languages. The speaking test itself is always in English.
 export const LANGUAGES = [
@@ -37,11 +40,11 @@ export const LANGUAGES = [
   { code: 'ta', label: 'தமிழ்', short: 'தமி' },
 ];
 // the admin console's text is kept in its own files and merged here
-const EN = { ...en, ...adminEn, ...coachEn, ...purposeEn, ...reportEn, ...trustEn, ...settingsEn, ...uxEn, ...classroomEn, ...siteEn };
+const EN = { ...en, ...adminEn, ...coachEn, ...purposeEn, ...reportEn, ...trustEn, ...settingsEn, ...uxEn, ...classroomEn, ...siteEn, ...payEn };
 const DICTS = {
   en: EN,
-  si: { ...si, ...adminSi, ...coachSi, ...purposeSi, ...reportSi, ...trustSi, ...settingsSi, ...uxSi, ...classroomSi, ...siteSi },
-  ta: { ...ta, ...adminTa, ...coachTa, ...purposeTa, ...reportTa, ...trustTa, ...settingsTa, ...uxTa, ...classroomTa, ...siteTa },
+  si: { ...si, ...adminSi, ...coachSi, ...purposeSi, ...reportSi, ...trustSi, ...settingsSi, ...uxSi, ...classroomSi, ...siteSi, ...paySi },
+  ta: { ...ta, ...adminTa, ...coachTa, ...purposeTa, ...reportTa, ...trustTa, ...settingsTa, ...uxTa, ...classroomTa, ...siteTa, ...payTa },
 };
 const STORAGE_KEY = 'linguify.lang';
 

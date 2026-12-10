@@ -321,7 +321,7 @@ export default function AppShell({ children, wide = false }) {
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col bg-white shadow-2xl animate-fade-up">
+          <div className="absolute left-0 top-0 flex h-[100dvh] w-[82%] max-w-xs flex-col bg-white shadow-2xl animate-fade-up">
             <div className="flex h-16 items-center justify-between px-4">
               <Logo to={homeFor(user?.role)} />
               <button className="btn-ghost !p-2" onClick={() => setOpen(false)} aria-label={t('common.close')}><X size={20} /></button>
@@ -341,10 +341,10 @@ export default function AppShell({ children, wide = false }) {
 
       <div className="flex min-h-screen flex-col lg:pl-[76px] xl:pl-64">
         <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl">
-          <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
-            <button className="btn-ghost -ml-2 !p-2 lg:hidden" onClick={() => setOpen(true)} aria-label={t('common.menu')}><Menu size={21} /></button>
-            <span className="lg:hidden"><Logo to={homeFor(user?.role)} /></span>
-            <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
+            <button className="btn-ghost -ml-1 shrink-0 !p-2 lg:hidden" onClick={() => setOpen(true)} aria-label={t('common.menu')} aria-expanded={open}><Menu size={21} /></button>
+            <span className="lg:hidden"><Logo to={homeFor(user?.role)} markOnlyOnPhone /></span>
+            <div className="ml-auto flex items-center gap-0.5 sm:gap-2 [&>*]:shrink-0">
               <LanguageSwitcher compact />
               <ThemeToggle />
               <NotificationBell />

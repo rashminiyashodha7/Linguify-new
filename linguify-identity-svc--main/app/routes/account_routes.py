@@ -34,7 +34,7 @@ from flask import Blueprint, Response, current_app, jsonify, request
 from flask_mail import Message
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app.models import AdminAudit, LoginEvent, NOTIFY_DEFAULTS, User, add_notice, db
+from app.models import AdminAudit, LoginEvent, NOTIFY_DEFAULTS, User, add_notice, db, email_in_use
 from app.utils.auth_check import forget_version, internal_only
 
 account_bp = Blueprint('account', __name__)
@@ -300,7 +300,7 @@ def request_email_change():
         return jsonify({"error": "This is already your e-mail address.", "field": "new_email"}), 400
     if not check_password_hash(user.password_hash, data.get('password') or ''):
         return jsonify({"error": "Your password is not correct.", "field": "password"}), 400
-    if User.query.filter_by(email=new).first():
+    if email_in_use(new, exclude_id=user.id):
         return jsonify({"error": "Another account uses this address.", "field": "new_email"}), 409
     key = f"email-change:{user.id}"
     previous = current_app.otp_store.get(key)
@@ -335,7 +335,7 @@ def confirm_email_change():
             current_app.otp_store.pop(key, None)
             return jsonify({"error": "Too many wrong codes. Ask for a new one."}), 400
         return jsonify({"error": "The code is not correct.", "field": "code"}), 400
-    if User.query.filter_by(email=item['email']).first():
+    if email_in_use(item['email'], exclude_id=user.id):
         current_app.otp_store.pop(key, None)
         return jsonify({"error": "Another account now uses this address."}), 409
     old = user.email

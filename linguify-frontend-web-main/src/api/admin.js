@@ -5,6 +5,7 @@ const PORTAL = `${import.meta.env.VITE_PORTAL_SVC_URL}/api/portal/admin`;
 
 // Overview, payments and erasure (portal)
 export const fetchOverview = () => api.get(`${PORTAL}/overview`);
+export const setBillingMode = (mode) => api.post(`${PORTAL}/settings/billing`, { mode });
 export const fetchPayments = (params) => api.get(`${PORTAL}/payments`, { params });
 export const eraseUser = (id) => api.post(`${PORTAL}/users/${id}/erase`);
 

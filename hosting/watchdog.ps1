@@ -31,7 +31,10 @@ function Test-Public($url) { try { Invoke-WebRequest "$url/health" -UseBasicPars
 function Test-Internet { try { Invoke-WebRequest 'https://www.cloudflare.com/cdn-cgi/trace' -UseBasicParsing -TimeoutSec 15 | Out-Null; $true } catch { $false } }
 
 $namedTunnel = Get-ScheduledTask -TaskName 'Linguify Tunnel' -ErrorAction SilentlyContinue
-if (-not (Get-Process cloudflared -ErrorAction SilentlyContinue)) {
+# hosting\TUNNEL_OFF (created by tunnel_off.ps1) means the public link was switched off on purpose: leave it off
+if (Test-Path (Join-Path $hosting 'TUNNEL_OFF')) {
+    # nothing to do for the tunnel
+} elseif (-not (Get-Process cloudflared -ErrorAction SilentlyContinue)) {
     if ($namedTunnel) {
         Write-Log 'tunnel not running: starting it'  # own domain (setup_tunnel.ps1): same link as before
         Start-ScheduledTask -TaskName 'Linguify Tunnel'

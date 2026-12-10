@@ -25,14 +25,14 @@ export function PublicNav() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/60 bg-white/75 backdrop-blur-xl">
-      <div className="container-page flex h-16 items-center gap-6">
+      <div className="container-page flex h-16 items-center gap-3 sm:gap-6">
         <Logo />
         <nav className="hidden xl:flex items-center gap-1 whitespace-nowrap" aria-label="Main">
           {SECTIONS.map((s) => s.route
             ? <Link key={s.key} to={s.href} className="btn-ghost !px-3 whitespace-nowrap">{t(s.key)}</Link>
             : <a key={s.key} href={s.href} className="btn-ghost !px-3 whitespace-nowrap">{t(s.key)}</a>)}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2 [&>*]:shrink-0">
           <LanguageSwitcher />
           <ThemeToggle />
           {signedIn ? (
@@ -43,13 +43,13 @@ export function PublicNav() {
               <Link to="/register" className="btn-primary hidden sm:inline-flex whitespace-nowrap">{t('common.getStarted')}</Link>
             </>
           )}
-          <button className="btn-ghost xl:hidden !px-2.5" onClick={() => setOpen((o) => !o)} aria-label={t('common.menu')}>
+          <button className="btn-ghost xl:hidden !px-2.5" onClick={() => setOpen((o) => !o)} aria-label={t('common.menu')} aria-expanded={open}>
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
       {open && (
-        <div className="xl:hidden border-t border-slate-200 bg-white">
+        <div className="xl:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 bg-white">
           <nav className="container-page py-3 flex flex-col gap-1">
             {SECTIONS.map((s) => (s.route
               ? <Link key={s.key} to={s.href} onClick={() => setOpen(false)} className="btn-ghost justify-start">{t(s.key)}</Link>

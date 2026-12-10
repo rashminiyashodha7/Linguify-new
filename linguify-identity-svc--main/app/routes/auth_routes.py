@@ -2,7 +2,8 @@ import secrets
 from flask import Blueprint, request, jsonify, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.models import (db, User, ClassEnrollment, AdminAudit, LEARNER_ROLES, STAFF_ROLES, ROLES_ALL, GOALS,
-                        CEFR_LEVELS, ShareGrant, ShareView, SHARE_SCOPE_DEFAULTS, SHARE_PURPOSES, LoginEvent)
+                        CEFR_LEVELS, ShareGrant, ShareView, SHARE_SCOPE_DEFAULTS, SHARE_PURPOSES, LoginEvent,
+                        email_in_use)
 from app.services.pathway_logic import determine_pathway
 from flask_mail import Message
 import jwt, datetime, os, json
@@ -18,6 +19,9 @@ STAFF_APPROVAL_REQUIRED = os.getenv("STAFF_APPROVAL_REQUIRED", "true").lower() =
 TEACHING_PATHWAYS = ('CEFR', 'IELTS', 'BOTH')
 MAX_OTP_ATTEMPTS = 5
 OTP_RESEND_SECONDS = 60
+OTP_KEEP = 3  # the last three codes sent to an address are all accepted until each expires
+import threading
+_OTP_LOCK = threading.Lock()
 
 @auth_bp.route('/send-otp', methods=['POST'])
 def send_otp():
@@ -27,26 +31,42 @@ def send_otp():
     if not email:
         return jsonify({"error": "Email is required"}), 400
 
-    # Check if email is already registered
-    if User.query.filter_by(email=email).first():
-        return jsonify({"error": "Email already registered"}), 409
+    # The password is checked on the first step, before a code is sent, so a learner never finds out at the end
+    # that it is too weak (it is checked again when the account is created)
+    if data.get('password') is not None:
+        from app.routes.account_routes import password_problem
+        problem = password_problem(data.get('password'), email=email)
+        if problem:
+            return jsonify({"error": problem, "code": "weak_password"}), 400
 
-    # Limit how often a code can be sent to one address, so the endpoint cannot be used to flood a mailbox
-    previous = current_app.otp_store.get(email)
-    now = datetime.datetime.utcnow()
-    if previous and (now - previous['sent']).total_seconds() < OTP_RESEND_SECONDS:
-        return jsonify({"error": "Please wait a minute before requesting another code"}), 429
+    # One e-mail, one account: refused before a code is sent, whatever role is chosen now
+    if email_in_use(email):
+        return jsonify({"error": "This e-mail address already has a Linguify account. Sign in instead, or use another "
+                                 "address (one e-mail can have only one account type).", "code": "email_taken"}), 409
 
-    # Generate 6-digit OTP with a cryptographically secure generator
-    otp = f"{secrets.randbelow(900000) + 100000}"
+    # Limit how often a code can be sent to one address, so the endpoint cannot be used to flood a mailbox. The lock
+    # makes two requests at the same moment (a double tap) produce one code, not two codes of which one is wrong.
+    with _OTP_LOCK:
+        previous = current_app.otp_store.get(email)
+        now = datetime.datetime.utcnow()
+        if previous and (now - previous['sent']).total_seconds() < OTP_RESEND_SECONDS:
+            return jsonify({"error": "Please wait a minute before requesting another code"}), 429
 
-    # Store OTP with a 10-minute expiry
-    current_app.otp_store[email] = {
-        'otp': otp,
-        'expires': now + datetime.timedelta(minutes=10),
-        'sent': now,
-        'attempts': 0
-    }
+        # Generate 6-digit OTP with a cryptographically secure generator
+        otp = f"{secrets.randbelow(900000) + 100000}"
+
+        # A new code does not cancel the earlier ones: e-mails can arrive late or out of order, and a learner who
+        # pressed "Resend" often types the code from the first e-mail. Every code keeps its own 10-minute expiry;
+        # the last OTP_KEEP codes are accepted. Wrong guesses are counted across all of them.
+        codes = [c for c in (previous or {}).get('codes', []) if c['expires'] > now][-(OTP_KEEP - 1):]
+        codes.append({'otp': otp, 'expires': now + datetime.timedelta(minutes=10)})
+        current_app.otp_store[email] = {
+            'otp': otp,
+            'codes': codes,
+            'expires': max(c['expires'] for c in codes),
+            'sent': now,
+            'attempts': (previous or {}).get('attempts', 0) if codes[:-1] else 0,
+        }
 
     # Send the verification e-mail from the system mailbox (app/services/mailer.py)
     from app.services import mailer
@@ -61,7 +81,14 @@ def send_otp():
             print(f"[MAIL MOCK] sign-up code for {email}: {otp}")
         return jsonify({"message": "Verification code sent to your email"}), 200
     except Exception as e:  # noqa: BLE001
-        current_app.otp_store.pop(email, None)
+        # the code that could not be sent is withdrawn; earlier codes that were delivered stay valid
+        stored = current_app.otp_store.get(email)
+        if stored:
+            stored['codes'] = [c for c in stored.get('codes', []) if c['otp'] != otp]
+            if stored['codes']:
+                stored['otp'], stored['sent'] = stored['codes'][-1]['otp'], now - datetime.timedelta(seconds=OTP_RESEND_SECONDS)
+            else:
+                current_app.otp_store.pop(email, None)
         print("Mail error:", str(e))
         return jsonify({"error": "Failed to send email. Ensure the address is valid."}), 400
 
@@ -72,10 +99,16 @@ def _otp_problem(email, entered):
     stored = current_app.otp_store.get(email)
     if not stored:
         return "This code is no longer valid. Please request a new code.", "missing"
-    if datetime.datetime.utcnow() > stored['expires']:
+    now = datetime.datetime.utcnow()
+    if now > stored['expires']:
         current_app.otp_store.pop(email, None)
         return "This code has expired. Please request a new code.", "expired"
-    if len(entered) != 6 or not secrets.compare_digest(stored['otp'], entered):
+    valid = [c['otp'] for c in stored.get('codes', [{'otp': stored['otp'], 'expires': stored['expires']}]) if c['expires'] >= now]
+    # compare with every valid code (no early exit, so the time taken does not reveal anything)
+    matched = False
+    for code in valid:
+        matched = secrets.compare_digest(code, entered.ljust(6)[:6]) | matched
+    if len(entered) != 6 or not matched:
         stored['attempts'] = stored.get('attempts', 0) + 1
         if stored['attempts'] >= MAX_OTP_ATTEMPTS:
             current_app.otp_store.pop(email, None)
@@ -122,8 +155,9 @@ def register():
     if data['role'] == 'School Student' and data.get('guardian_consent') is not True:
         return jsonify({"error": "A parent or guardian must agree before a school student can register.",
                         "code": "guardian_consent"}), 400
-    if User.query.filter_by(email=email).first():
-        return jsonify({"error": "Email already registered"}), 409
+    if email_in_use(email):
+        return jsonify({"error": "This e-mail address already has a Linguify account. Sign in instead, or use another "
+                                 "address (one e-mail can have only one account type).", "code": "email_taken"}), 409
     # Teacher and recruiter accounts see learner data, so an administrator approves them first
     staff = data['role'] in STAFF_ROLES and STAFF_APPROVAL_REQUIRED
     user = User(
@@ -797,7 +831,7 @@ def admin_create_user():
         return jsonify({"error": "Enter a valid email address"}), 400
     if role not in ROLES_ALL:
         return jsonify({"error": "Unknown role"}), 400
-    if User.query.filter_by(email=email).first():
+    if email_in_use(email):
         return jsonify({"error": "Email already registered"}), 409
     password = data.get('password') or ''
     generated = not password
@@ -1094,7 +1128,42 @@ def get_user_classes(user_id):
     return jsonify({"user_id": user_id, "class_codes": [e.class_code for e in rows],
                     "enrollments": [e.to_dict() for e in rows]}), 200
 
-# In Identity Service (auth_routes.py)
+@auth_bp.route('/internal/find-teacher', methods=['GET'])
+@internal_only
+def find_teacher():
+    """Join requests: the one active teacher whose e-mail or @username is exactly q (no partial search, so learners
+    cannot browse the list of teachers). Returns only what a learner needs to recognise the teacher."""
+    q = str(request.args.get('q') or '').strip().lower()
+    if not q:
+        return jsonify({"teacher": None}), 200
+    if q.startswith('@'):
+        user = User.query.filter(db.func.lower(User.username) == q[1:]).first()
+    elif '@' in q:
+        user = User.query.filter(db.func.lower(User.email) == q).first()
+    else:
+        user = User.query.filter(db.func.lower(User.username) == q).first()
+    if not user or user.role != 'Teacher' or user.status != 'active':
+        return jsonify({"teacher": None}), 200
+    return jsonify({"teacher": user.to_dict()}), 200
+
+
+@auth_bp.route('/internal/enroll', methods=['POST'])
+@internal_only
+def internal_enroll():
+    """Join requests: the teacher approved, so the portal enrols the learner (only learner accounts)."""
+    data = request.get_json() or {}
+    user = User.query.get(str(data.get('user_id') or ''))
+    code = str(data.get('class_code') or '').strip().upper()
+    if not user or user.role not in LEARNER_ROLES or not code:
+        return jsonify({"error": "Not a learner account"}), 400
+    existing = ClassEnrollment.query.filter_by(user_id=user.id, class_code=code).first()
+    if existing:
+        return jsonify({"message": "Already enrolled", "enrollment": existing.to_dict()}), 200
+    enrollment = ClassEnrollment(user_id=user.id, class_code=code)
+    db.session.add(enrollment)
+    db.session.commit()
+    return jsonify({"message": "Enrolled", "enrollment": enrollment.to_dict()}), 201
+
 
 @auth_bp.route('/class-members/<class_code>', methods=['GET'])
 @internal_only  # Fix (D02)

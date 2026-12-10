@@ -17,10 +17,35 @@ export function strength(pw) {
   return Math.min(4, Math.floor(s));
 }
 
+// The same rules as the server (identity service, account_routes.password_problem; NIST SP 800-63B), so a problem is
+// shown while the password is typed, not after the whole form is sent. The server still checks again.
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 128;
+const COMMON = new Set(['password', 'password1', 'password123', '123456', '1234567', '12345678', '123456789', '1234567890',
+  'qwerty', 'qwerty123', 'qwertyuiop', 'abc123', '111111', '000000', 'iloveyou', 'admin', 'admin123',
+  'welcome', 'welcome1', 'letmein', 'monkey', 'dragon', 'football', 'baseball', 'sunshine', 'princess',
+  'passw0rd', 'p@ssw0rd', 'p@ssword', '123123', '654321', 'superman', 'trustno1', 'linguify',
+  'linguify123', 'english', 'english123', 'srilanka', 'srilanka123', 'colombo', 'colombo123',
+  'asdfghjkl', 'zxcvbnm', '1q2w3e4r', '1qaz2wsx', 'qazwsx', 'changeme', 'secret', 'master', 'hello123']);
+
+/** null when the password is acceptable, else the translation key of the reason. `context`: the e-mail, name and
+ *  username of the person, which may not be part of the password. */
+export function passwordProblem(pw, context = {}) {
+  const p = pw || '';
+  if (p.length < PASSWORD_MIN) return 'pw.tooShort';
+  if (p.length > PASSWORD_MAX) return 'pw.tooLong';
+  const low = p.toLowerCase();
+  if (COMMON.has(low) || new Set(low).size <= 2) return 'pw.common';
+  const own = [(context.email || '').split('@')[0], context.username || '', (context.name || '').replace(/\s+/g, '')]
+    .map((x) => x.toLowerCase()).filter((x) => x.length >= 4);
+  if (own.some((x) => low.includes(x))) return 'pw.personal';
+  return null;
+}
+
 /** Password input with Linguify's own show / hide button, which is always there (the browser's own reveal button,
  *  which disappears after autofill or when the field loses focus, is hidden in index.css). `icon` puts an icon on
  *  the left, as on the sign-in and sign-up forms. */
-export function PasswordInput({ id, value, onChange, autoComplete, invalid, autoFocus, describedBy, icon: Icon, required, minLength, name }) {
+export function PasswordInput({ id, value, onChange, onBlur, autoComplete, invalid, autoFocus, describedBy, icon: Icon, required, minLength, name }) {
   const [show, setShow] = useState(false);
   const { t } = useI18n();
   return (
@@ -28,7 +53,7 @@ export function PasswordInput({ id, value, onChange, autoComplete, invalid, auto
       {Icon && <Icon className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} aria-hidden="true" />}
       <input id={id} name={name} type={show ? 'text' : 'password'} required={required} minLength={minLength}
         className={`input pr-11 ${Icon ? 'pl-11' : ''} ${invalid ? '!border-red-400 focus:!ring-red-200' : ''}`}
-        value={value} onChange={onChange} autoComplete={autoComplete} autoFocus={autoFocus}
+        value={value} onChange={onChange} onBlur={onBlur} autoComplete={autoComplete} autoFocus={autoFocus}
         aria-invalid={invalid || undefined} aria-describedby={describedBy} spellCheck={false} autoCapitalize="none" />
       <button type="button" onClick={() => setShow((s) => !s)} aria-pressed={show}
         className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:hover:bg-white/10"
@@ -58,16 +83,25 @@ export function CodeInput({ id, value, onChange, onComplete, invalid, autoFocus,
 
 const BARS = ['bg-red-500', 'bg-orange-500', 'bg-amber-500', 'bg-lime-500', 'bg-emerald-500'];
 
-/** Four-bar strength meter with a one-line explanation (or the rules while the field is empty). */
-export function StrengthMeter({ value, id }) {
+/** Four-bar strength meter with a one-line explanation (or the rules while the field is empty). When the password
+ *  breaks a rule (too short, too common, contains the person's name or e-mail) the reason is shown in red at once;
+ *  "too short" waits until the field is left, so it does not flash on the first key. */
+export function StrengthMeter({ value, id, context, touched }) {
   const { t } = useI18n();
-  const s = strength(value);
+  const problem = value ? passwordProblem(value, context) : null;
+  const show = problem && (problem !== 'pw.tooShort' || touched);
+  const s = problem ? 0 : strength(value);
   return (
     <>
       <div className="mt-2 flex gap-1" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${value && i < Math.max(1, s) ? BARS[s] : 'bg-slate-100'}`} />)}
       </div>
-      <p id={id} className="hint" aria-live="polite">{value ? t(`set.pwStrength${s}`) : t('set.pwRules')}</p>
+      {show ? (
+        <p id={id} className="mt-1.5 flex items-start gap-1.5 text-sm text-red-600" role="alert">
+          <X size={15} className="mt-0.5 shrink-0" />{t(problem, { n: PASSWORD_MIN, max: PASSWORD_MAX })}</p>
+      ) : (
+        <p id={id} className="hint" aria-live="polite">{value && !problem ? t(`set.pwStrength${s}`) : t('set.pwRules')}</p>
+      )}
     </>
   );
 }

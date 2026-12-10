@@ -192,7 +192,7 @@ export default function ForgotPassword() {
               <label htmlFor="fp-new" className="label">{t('ux.fp.new')}</label>
               <PasswordInput id="fp-new" value={pw.next} autoComplete="new-password" autoFocus describedBy="fp-new-hint"
                 invalid={field === 'new_password'} onChange={(e) => setPw({ ...pw, next: e.target.value })} />
-              <StrengthMeter value={pw.next} id="fp-new-hint" />
+              <StrengthMeter value={pw.next} id="fp-new-hint" context={{ email: email.trim() }} touched={pw.again.length > 0} />
             </div>
             <div>
               <label htmlFor="fp-again" className="label">{t('ux.fp.again')}</label>

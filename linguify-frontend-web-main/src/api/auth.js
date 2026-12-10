@@ -2,7 +2,9 @@ import api from './apiInstance';
 
 const BASE_URL = import.meta.env.VITE_IDENTITY_URL;
 
-export const sendOtp = (email) => api.post(`${BASE_URL}/send-otp`, { email });
+// the password goes with the request only to be checked (too short, too common, contains the e-mail) before a code
+// is sent; it is not stored until the account is created
+export const sendOtp = (email, password) => api.post(`${BASE_URL}/send-otp`, password === undefined ? { email } : { email, password });
 export const register = (data) => api.post(`${BASE_URL}/register`, data);
 // checks the sign-up code at step 2 (it is used up only when the account is created)
 export const checkOtp = (email, otp) => api.post(`${BASE_URL}/check-otp`, { email, otp });

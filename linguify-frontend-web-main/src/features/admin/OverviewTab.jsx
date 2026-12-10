@@ -54,7 +54,7 @@ export default function OverviewTab({ data, onOpenTab }) {
       {data.settings?.billing_dev_mode && (
         <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-          <div><strong>{t('admin.devModeTitle')}</strong> {t('admin.devModeText')}</div>
+          <div><strong>{t('pay.adm.demoBannerTitle')}</strong> {t('pay.adm.demoText')}</div>
         </div>
       )}
       {data.settings?.pilot_no_limits && (

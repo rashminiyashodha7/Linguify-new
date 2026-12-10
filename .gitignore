@@ -28,3 +28,5 @@ data/cache/
 tools/qa/layout/shots/
 tools/qa/layout/.venv/
 tools/qa/layout/audit_users.json
+
+linguify-frontend-web-main/dist_prev/

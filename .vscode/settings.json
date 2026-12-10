@@ -1,3 +1,12 @@
 {
-    "python.terminal.useEnvFile": true
+    "python.terminal.useEnvFile": true,
+    // Each service has its own virtual environment; let the editor (Pylance) see the packages of all five,
+    // so imports such as flask_mail (identity) are not reported as missing. Editor-only: the services are unaffected.
+    "python.analysis.extraPaths": [
+        "linguify-identity-svc--main/.venv/Lib/site-packages",
+        "linguify-orchestrator-svc-main/.venv/Lib/site-packages",
+        "linguify-assessment-svc-main/.venv/Lib/site-packages",
+        "linguify-learning-svc-main/.venv/Lib/site-packages",
+        "linguify-portal-svc-main/.venv/Lib/site-packages"
+    ]
 }

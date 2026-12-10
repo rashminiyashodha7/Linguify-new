@@ -6,7 +6,9 @@ export const fetchPlans = () => api.get(`${BASE_URL}/plans`);
 export const fetchMyPlan = () => api.get(`${BASE_URL}/me`);
 export const startCheckout = (planCode, seats, email, currency = 'LKR') => api.post(`${BASE_URL}/checkout`, { plan_code: planCode, seats, email, currency });
 export const fetchOrder = (orderId) => api.get(`${BASE_URL}/order/${orderId}`);
-export const completeDemoOrder = (orderId) => api.post(`${BASE_URL}/dev/complete/${orderId}`);
+// demonstration checkout (payment mode "demo"): no money moves
+export const fetchDemoOrder = (orderId) => api.get(`${BASE_URL}/demo/${orderId}`);
+export const payDemoOrder = (orderId, outcome) => api.post(`${BASE_URL}/demo/${orderId}/pay`, { outcome });
 
 // PayHere needs a normal browser form POST, so the server-made fields are submitted from a hidden form
 export const redirectToPayHere = ({ action, fields }) => {

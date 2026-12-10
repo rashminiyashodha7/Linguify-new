@@ -501,3 +501,10 @@ Thirteen issues found while testing the full flow. Tested end to end by `tools/q
 - Cloudflare did not cut off any of the requests over 100 seconds.
 - The web app waits up to 5 minutes for scoring and 2 minutes for a new task.
 - The temporary accounts and sessions were removed.
+
+**Join requests (11 Dec 2026):** a learner can ask a teacher they know to add them to a class.
+- Learner, **My classes › Ask a teacher**: enter the teacher's exact e-mail or @username (no partial search, so the list of teachers cannot be browsed; at most 20 searches an hour). The learner sees the teacher's name, institution, verified badge and class names, but never the class codes, so the teacher's approval cannot be skipped. An optional note can be added. At most 5 open requests; after a decline, the same class can be asked again after 7 days.
+- Teacher, **Portal › Classes**: a "Requests to join your classes" panel with Approve / Decline. Approving enrols the learner exactly as a class code does. Both sides get a notice in the bell.
+- Joining with a class code and e-mail invitations work as before.
+- Code: portal `ClassJoinRequest` (table `class_join_requests`), `classroom_routes.py` (`/teachers/find`, `/join-requests`); identity `internal/find-teacher`, `internal/enroll` (service-to-service only); web `features/learner/JoinRequests.jsx`; texts in English, Sinhala and Tamil.
+- Tests: `tools/qa/join_request_test.py` 19 of 19; `classroom_test.py` 32 of 32.

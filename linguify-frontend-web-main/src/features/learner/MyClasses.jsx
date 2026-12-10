@@ -2,13 +2,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   GraduationCap, KeyRound, CheckCircle2, BadgeCheck, MessageSquare, ClipboardCheck, LogOut, Plus, Users, Clock,
-  FileText, Loader2, ArrowRight, ShieldCheck, Undo2, Sparkles, ThumbsUp, Target, Dumbbell,
+  FileText, Loader2, ArrowRight, ShieldCheck, Undo2, Sparkles, ThumbsUp, Target, Dumbbell, UserPlus,
 } from 'lucide-react';
 import AppShell, { PageHeader } from '../../components/AppShell';
 import Dialog from '../../components/Dialog';
 import Conversations, { Initials } from '../../components/chat/Conversations';
 import { fetchMyClasses, fetchReviews, fetchReview, withdrawReview } from '../../api/portal';
 import { joinClass, leaveClass } from '../../api/auth';
+import { FindTeacherDialog, MyJoinRequests } from './JoinRequests';
 import { BANNERS } from '../../assets/images';
 import { useI18n } from '../../i18n';
 
@@ -210,6 +211,7 @@ export default function MyClasses() {
   const [review, setReview] = useState(params.get('review'));
   const [refresh, setRefresh] = useState(0);
   const [leaving, setLeaving] = useState(null);
+  const [finding, setFinding] = useState(false);
 
   const load = useCallback(() => fetchMyClasses().then((r) => setClasses(r.data.classes)).catch(() => setClasses([])), []);
   useEffect(() => { load(); }, [load, refresh]);
@@ -225,7 +227,8 @@ export default function MyClasses() {
   return (
     <AppShell>
       <PageHeader image={BANNERS.teacher} title={t('cls.title')} subtitle={t('cls.subtitle')}
-        actions={<button onClick={() => setJoin(true)} className="btn-primary"><Plus size={17} />{t('dash.joinClass')}</button>} />
+        actions={<div className="flex flex-wrap gap-2"><button onClick={() => setJoin(true)} className="btn-primary"><Plus size={17} />{t('dash.joinClass')}</button>
+          <button onClick={() => setFinding(true)} className="btn-secondary"><UserPlus size={17} />{t('jr.askTeacher')}</button></div>} />
 
       <div className="tabbar mb-6 items-center" role="tablist">
         {TABS.map(([k, Icon, n]) => (
@@ -237,6 +240,7 @@ export default function MyClasses() {
         {filter && <button onClick={() => setFilter('')} className="badge-brand ml-1">{filter} ✕</button>}
       </div>
 
+      {tab === 'classes' && <MyJoinRequests refresh={refresh} onChanged={() => setRefresh((x) => x + 1)} />}
       {tab === 'classes' && (classes === null ? (
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="card h-64 animate-pulse bg-slate-100" />)}</div>
       ) : classes.length === 0 ? (
@@ -244,7 +248,9 @@ export default function MyClasses() {
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-xl bg-brand-50 text-brand-600"><Users size={30} /></span>
           <h2 className="mt-4 text-2xl font-bold text-slate-900">{t('cls.emptyTitle')}</h2>
           <p className="mt-2 text-slate-600">{t('cls.emptyText')}</p>
-          <button onClick={() => setJoin(true)} className="btn-primary mt-6"><KeyRound size={17} />{t('dash.joinClass')}</button>
+          <div className="mt-6 flex flex-wrap justify-center gap-2"><button onClick={() => setJoin(true)} className="btn-primary"><KeyRound size={17} />{t('dash.joinClass')}</button>
+            <button onClick={() => setFinding(true)} className="btn-secondary"><UserPlus size={17} />{t('jr.askTeacher')}</button></div>
+          <p className="mt-3 text-xs text-slate-500">{t('jr.noCode')}</p>
           <p className="mt-5 flex items-start justify-center gap-2 text-left text-xs text-slate-500"><ShieldCheck size={15} className="mt-0.5 shrink-0" />{t('cls.joinPrivacy')}</p>
         </div>
       ) : (
@@ -263,6 +269,7 @@ export default function MyClasses() {
 
       {tab === 'reviews' && <ReviewList classCode={filter} onOpen={setReview} refresh={refresh} />}
 
+      <FindTeacherDialog open={finding} onClose={() => { setFinding(false); setRefresh((x) => x + 1); }} onChanged={() => setRefresh((x) => x + 1)} />
       <JoinClassDialog open={join} onClose={() => setJoin(false)} initialCode={params.get('join') || ''} onJoined={() => setRefresh((x) => x + 1)} />
       <ReviewView id={review} onClose={() => { setReview(null); setParams(tab === 'classes' ? {} : { tab }, { replace: true }); }} onChanged={() => setRefresh((x) => x + 1)} />
       <Dialog open={Boolean(leaving)} onClose={() => setLeaving(null)} title={t('cls.leaveTitle', { name: leaving?.class_name })} icon={LogOut} width="max-w-md"

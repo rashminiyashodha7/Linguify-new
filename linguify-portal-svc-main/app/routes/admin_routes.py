@@ -103,7 +103,10 @@ def _subscription_dict(s, now):
 # --- overview and trends ---------------------------------------------------------------------------------
 
 def _billing_stats():
-    paid = Payment.query.filter_by(status='paid').all()
+    # demonstration payments (no money taken) are counted separately, never as revenue
+    all_paid = Payment.query.filter_by(status='paid').all()
+    is_demo = lambda p: p.method == "DEMO" or (p.order_id or "").startswith("DMO")  # noqa: E731
+    paid = [p for p in all_paid if not is_demo(p)]
     now = datetime.utcnow()
     since = now - timedelta(days=30)
     active = Subscription.query.filter(Subscription.status == 'active', Subscription.period_end > now).all()
@@ -121,10 +124,32 @@ def _billing_stats():
         "revenue_per_day_30d": [{"date": d, "revenue": v} for d, v in sorted(per_day.items())],
         "currency": "LKR",
         "paid_orders": len(paid),
-        "demo_orders": sum(1 for p in paid if p.method == "DEMO"),
+        "demo_orders": sum(1 for p in all_paid if is_demo(p)),
         "active_subscriptions": dict(Counter(_plan_name(s.plan_code) for s in active)),
         "usage_30d": dict(Counter(u.kind for u in UsageEvent.query.filter(UsageEvent.created_at >= since).all())),
     }
+
+
+def _settings():
+    from app.billing.mode import status as billing_status
+    st = billing_status()
+    return {"billing_mode": st["mode"], "billing_gateway": st["gateway"], "payhere_keys": st["payhere_keys"],
+            "billing_dev_mode": st["mode"] == "demo", "payhere_sandbox": st["payhere_sandbox"],
+            "pilot_no_limits": os.getenv("PILOT_NO_LIMITS", "false").lower() == "true"}
+
+
+@admin_bp.route('/settings/billing', methods=['POST'])
+@require_roles('Admin')
+def set_billing():
+    """Switches payments off (pilot), to the demonstration (viva) or to real payments, at once."""
+    from app.billing.mode import set_billing_mode, MODES
+    mode = ((request.get_json() or {}).get("mode") or "").strip().lower()
+    if mode not in MODES:
+        return jsonify({"error": "mode must be off, demo or live"}), 400
+    before = _settings()["billing_mode"]
+    set_billing_mode(mode, by=request.user.get('email'))
+    _audit("billing_mode", detail={"from": before, "to": mode})
+    return jsonify({"settings": _settings()}), 200
 
 
 @admin_bp.route('/overview', methods=['GET'])
@@ -141,9 +166,7 @@ def overview():
         "privacy": {"messages_encrypted": crypto.enabled()},
         "contact_new": _contact_new(),
         "health": _health(),
-        "settings": {"billing_dev_mode": os.getenv("BILLING_DEV_MODE", "false").lower() == "true",
-                     "payhere_sandbox": os.getenv("PAYHERE_SANDBOX", "true").lower() == "true",
-                    "pilot_no_limits": os.getenv("PILOT_NO_LIMITS", "false").lower() == "true"},
+        "settings": _settings(),
         "generated_at": datetime.utcnow().isoformat() + "Z",
     }), 200
 

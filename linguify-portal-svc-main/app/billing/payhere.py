@@ -22,8 +22,20 @@ def config():
         "merchant_secret": os.getenv("PAYHERE_MERCHANT_SECRET", ""),
         "sandbox": os.getenv("PAYHERE_SANDBOX", "true").lower() == "true",
         "public_url": os.getenv("PUBLIC_WEB_URL", "http://127.0.0.1:5173").rstrip("/"),
-        "notify_url": os.getenv("PAYHERE_NOTIFY_URL", "http://127.0.0.1:5005/api/billing/payhere/notify"),
+        "notify_url": notify_url(),
     }
+
+
+def notify_url():
+    """Where PayHere's server sends the payment result. It must be reachable from the internet, so it follows the
+    public address (through the gateway, /gw/...) unless PAYHERE_NOTIFY_URL gives a public address of its own."""
+    own = os.getenv("PAYHERE_NOTIFY_URL", "").strip()
+    if own and not any(h in own for h in ("127.0.0.1", "localhost", "192.168.")):
+        return own
+    public = os.getenv("PUBLIC_WEB_URL", "").strip().rstrip("/")
+    if public.startswith("https://"):
+        return public + "/gw/api/billing/payhere/notify"
+    return own or "http://127.0.0.1:5005/api/billing/payhere/notify"
 
 
 def amount_text(amount):

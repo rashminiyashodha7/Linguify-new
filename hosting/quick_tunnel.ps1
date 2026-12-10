@@ -24,7 +24,10 @@ Remove-Item $log -ErrorAction SilentlyContinue
 
 # started through WMI as its own process, so it keeps running after this script (or a scheduled task) ends.
 # http2 (TCP) instead of the default QUIC (UDP): QUIC connections dropped on unstable Wi-Fi and did not recover.
-$cmd = "`"$cf`" tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:8080 --logfile `"$log`""
+# --retries 100 (default 5): after sleep or a Wi-Fi drop cloudflared keeps reconnecting with the same tunnel, so the
+# link survives; with 5 it gave up within a minute and exited, and the link was lost. The watchdog still replaces a
+# tunnel whose link stays unreachable.
+$cmd = "`"$cf`" tunnel --no-autoupdate --protocol http2 --retries 100 --url http://127.0.0.1:8080 --logfile `"$log`""
 $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmd; CurrentDirectory = $hosting }
 if ($r.ReturnValue) { throw "could not start cloudflared ($($r.ReturnValue))" }
 

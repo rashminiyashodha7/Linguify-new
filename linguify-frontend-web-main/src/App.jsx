@@ -16,6 +16,7 @@ const CandidateEvaluationView = lazy(() => import('./features/portal/CandidateEv
 const AdminDashboard = lazy(() => import('./features/admin/AdminDashboard'));
 const Pricing = lazy(() => import('./features/billing/Pricing'));
 const BillingReturn = lazy(() => import('./features/billing/BillingReturn'));
+const DemoCheckout = lazy(() => import('./features/billing/DemoCheckout'));
 const LegalPage = lazy(() => import('./features/legal/LegalPage'));
 const About = lazy(() => import('./features/site/About'));
 const Contact = lazy(() => import('./features/site/Contact'));
@@ -33,6 +34,15 @@ const Spinner = () => (
     <div className="h-12 w-12 animate-spin rounded-full border-4 border-brand-100 border-t-brand-600" />
   </div>
 );
+
+// Sign-up is for visitors only: someone already signed in has an account (one e-mail, one account type), so they are
+// taken to their own home instead of being able to start a second registration from the same session
+const GuestOnly = ({ children }) => {
+  const { user, token, loading } = useAuth();
+  if (loading) return <Spinner />;
+  if (token && user) return <Navigate to={homeFor(user.role)} replace />;
+  return children;
+};
 
 // Signed-in areas are separated by role: learners, teachers/recruiters, and administrators
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -63,7 +73,7 @@ export default function App() {
             <Routes>
               {/* Public */}
               <Route path="/" element={<Landing />} />
-              <Route path="/register" element={<Register />} />
+              <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
               <Route path="/login" element={<Login />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/pricing" element={<Pricing />} />
@@ -77,6 +87,7 @@ export default function App() {
               <Route path="/verify/:code" element={<VerifyCredential />} />
               <Route path="/p/:token/report/:sessionId" element={<SessionReportPage mode="public" />} />
               <Route path="/billing/return" element={<ProtectedRoute><BillingReturn /></ProtectedRoute>} />
+              <Route path="/billing/checkout" element={<ProtectedRoute><DemoCheckout /></ProtectedRoute>} />
 
               {/* Learners */}
               <Route path="/dashboard" element={<ProtectedRoute allowedRoles={LEARNER_ROLES}><Dashboard /></ProtectedRoute>} />

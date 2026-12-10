@@ -408,3 +408,24 @@ class ContactMessage(db.Model):
                 "status": self.status, "created_at": self.created_at.isoformat() if self.created_at else None,
                 "reply": self.reply, "replied_at": self.replied_at.isoformat() if self.replied_at else None,
                 "replied_by": self.replied_by}
+
+
+class ClassJoinRequest(db.Model):
+    """A learner asks a teacher they know (found by exact e-mail or @username) to be added to one of their classes.
+    The class code is never shown to the learner: the teacher approves (the learner is enrolled) or declines."""
+    __tablename__ = 'class_join_requests'
+
+    id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    learner_id = db.Column(db.String(36), nullable=False, index=True)
+    teacher_id = db.Column(db.String(36), nullable=False, index=True)
+    class_id = db.Column(db.String(36), nullable=False, index=True)
+    message = db.Column(EncryptedText, nullable=True)
+    status = db.Column(db.String(12), nullable=False, default='pending')  # pending | approved | declined | cancelled
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    decided_at = db.Column(db.DateTime, nullable=True)
+
+    def to_dict(self):
+        return {"id": self.id, "learner_id": self.learner_id, "teacher_id": self.teacher_id,
+                "class_id": self.class_id, "message": self.message, "status": self.status,
+                "created_at": self.created_at.isoformat() if self.created_at else None,
+                "decided_at": self.decided_at.isoformat() if self.decided_at else None}

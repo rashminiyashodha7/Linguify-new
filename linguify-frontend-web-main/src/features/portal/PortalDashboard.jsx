@@ -23,6 +23,7 @@ import {
 import PlanCard from '../billing/PlanCard';
 import TeacherWorkbench from './TeacherWorkbench';
 import TeacherReviews from './TeacherReviews';
+import { TeacherJoinRequests } from '../learner/JoinRequests';
 import Conversations, { Initials } from '../../components/chat/Conversations';
 import Dialog from '../../components/Dialog';
 import { fetchUnread } from '../../api/portal';
@@ -373,6 +374,9 @@ export default function PortalDashboard({ user: propUser }) {
           </div>
         )}
 
+        {isTeacher && teacherTab === 'classes' && (
+          <TeacherJoinRequests onDecided={(r, d) => { if (d === 'approve') { showToast(t('jr.added', { name: r.learner?.name })); if (selectedClass?.id === r.class_id) fetchClassStudents(selectedClass.class_code); } }} />
+        )}
         {isTeacher && teacherTab === 'classes' && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
             {/* Sidebar */}

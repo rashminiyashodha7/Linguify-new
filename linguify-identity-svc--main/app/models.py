@@ -285,6 +285,35 @@ def ensure_role_enum():
             conn.execute(db.text(f"ALTER TABLE users MODIFY role ENUM({values}) NOT NULL"))
 
 
+# One person, one account: an e-mail address (whatever its letter case) can belong to one account of one role only.
+# Gmail ignores dots and anything after "+" in the name, and googlemail.com is gmail.com, so john.doe@gmail.com,
+# johndoe+work@gmail.com and JohnDoe@googlemail.com are the same mailbox and count as the same address.
+GMAIL_DOMAINS = ('gmail.com', 'googlemail.com')
+
+
+def mailbox_key(email):
+    e = (email or '').strip().lower()
+    local, _, domain = e.partition('@')
+    if domain in GMAIL_DOMAINS:
+        return local.split('+')[0].replace('.', '') + '@gmail.com'
+    return e
+
+
+def email_in_use(email, exclude_id=None):
+    """True when another account already uses this e-mail address (or the same Gmail mailbox)."""
+    e = (email or '').strip().lower()
+    q = User.query.filter(db.func.lower(User.email) == e)
+    if exclude_id:
+        q = q.filter(User.id != exclude_id)
+    if q.first():
+        return True
+    if e.partition('@')[2] in GMAIL_DOMAINS:
+        key = mailbox_key(e)
+        others = User.query.filter(db.or_(User.email.ilike('%@gmail.com'), User.email.ilike('%@googlemail.com'))).all()
+        return any(mailbox_key(u.email) == key and u.id != exclude_id for u in others)
+    return False
+
+
 class AdminAudit(db.Model):
     """Activity log: one row for every administrator action (approve, suspend, role or plan change, erasure...)."""
     __tablename__ = 'admin_audit'

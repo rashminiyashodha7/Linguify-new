@@ -107,4 +107,8 @@ export default {
   'set.deleteType': 'Type DELETE to confirm',
   'set.deleteForever': 'Delete for ever',
   'set.privacyNote': 'These settings are also on your dashboard.',
+  'pw.tooShort': 'Too short: use at least {n} characters.',
+  'pw.tooLong': 'Too long: use at most {max} characters.',
+  'pw.common': 'Too common or easy to guess. Choose another one, for example a short phrase of three or four words.',
+  'pw.personal': 'Do not use your name, username or e-mail address in your password.',
 };

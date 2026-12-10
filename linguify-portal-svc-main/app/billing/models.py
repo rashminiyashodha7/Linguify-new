@@ -49,3 +49,13 @@ class UsageEvent(db.Model):
     kind = db.Column(db.String(20), nullable=False)
     ref = db.Column(db.String(64))
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+
+class AppSetting(db.Model):
+    """A setting the administrator changes in the console without a restart (for example the payment mode)."""
+    __tablename__ = 'app_settings'
+
+    key = db.Column(db.String(40), primary_key=True)
+    value = db.Column(db.String(200), nullable=False)
+    updated_by = db.Column(db.String(120))
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

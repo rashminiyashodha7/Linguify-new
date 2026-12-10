@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Mail, Lock, User, Globe2, ChevronRight, GraduationCap, BookOpen, Briefcase, KeyRound, AlertCircle, Clock, Loader2, RotateCw } from 'lucide-react';
 import { register, sendOtp, checkOtp } from '../../api/auth';
-import { PasswordInput, CodeInput } from '../../components/PasswordField';
+import { PasswordInput, CodeInput, StrengthMeter, passwordProblem, PASSWORD_MIN } from '../../components/PasswordField';
 import { useI18n } from '../../i18n';
 import AuthLayout from './AuthLayout';
 import TeacherInstitutionFields, { EMPTY_INSTITUTION } from './TeacherInstitutionFields';
@@ -39,6 +39,7 @@ function Choice({ selected, onClick, children }) {
 
 export default function Register() {
   const { t, lang } = useI18n();
+  const [pwTouched, setPwTouched] = useState(false);
   const [step, setStep] = useState(1); // 1: account, 2: code, 3: learner profile
   const [accountType, setAccountType] = useState('student');
   const [formData, setFormData] = useState({ email: '', password: '', otp: '', role: '', goal: '', full_name: '', country: '', guardian_consent: false,
@@ -46,6 +47,9 @@ export default function Register() {
   // a teacher's workplace (verified by an administrator; personal e-mail is allowed, see TeacherInstitutionFields)
   const [inst, setInst] = useState(EMPTY_INSTITUTION);
   const [isLoading, setIsLoading] = useState(false);
+  // one request at a time: a double tap, or the automatic check on the sixth digit together with the button, must not
+  // send two codes or check the same code twice
+  const busy = useRef(false);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [teaching, setTeaching] = useState('BOTH');
@@ -63,13 +67,23 @@ export default function Register() {
   const handleSendOtp = async (e, again = false) => {
     e?.preventDefault();
     setError(''); setInfo('');
-    if (!formData.email || formData.password.length < 8) {
+    setPwTouched(true);
+    if (!formData.email || formData.password.length < PASSWORD_MIN) {
       setError(t('auth.fillEmailPassword'));
       return;
     }
+    // a weak password is reported here, on the first step, not after the code and the profile
+    const weak = passwordProblem(formData.password, { email: formData.email, name: formData.full_name });
+    if (weak) {
+      setError(t(weak, { n: PASSWORD_MIN }));
+      document.getElementById('password')?.focus();
+      return;
+    }
+    if (busy.current) return;
+    busy.current = true;
     setIsLoading(true);
     try {
-      await sendOtp(formData.email);
+      await sendOtp(formData.email, formData.password);
       setFormData((f) => ({ ...f, otp: '' }));
       setWait(60);
       setStep(2);
@@ -79,11 +93,14 @@ export default function Register() {
       if (err.response?.status === 429 && step === 1) { setStep(2); setWait(60); }
       setError(err.response?.data?.error || 'Failed to send the verification code.');
     } finally {
+      busy.current = false;
       setIsLoading(false);
     }
   };
 
   const handleRegister = async (finalData) => {
+    if (busy.current) return;
+    busy.current = true;
     setIsLoading(true);
     setError('');
     try {
@@ -98,6 +115,7 @@ export default function Register() {
       // a code problem (wrong, expired, too many tries) is solved on the code step
       if (['missing', 'expired', 'wrong', 'locked'].includes(err.response?.data?.code)) setStep(2);
     } finally {
+      busy.current = false;
       setIsLoading(false);
     }
   };
@@ -108,11 +126,14 @@ export default function Register() {
     setError(''); setInfo('');
     if (accountType === 'student') {
       // the code is confirmed here, so a learner never finds out at the last step that it was wrong
+      if (busy.current) return;
+      busy.current = true;
       setIsLoading(true);
-      try { await checkOtp(formData.email, code); setStep(3); } catch (err) {
+      try { await checkOtp(formData.email.trim(), code); setStep(3); } catch (err) {
         setError(err.response?.data?.error || t('ux.fp.failed'));
         if (err.response?.data?.code !== 'wrong') setFormData((f) => ({ ...f, otp: '' }));
       }
+      busy.current = false;
       setIsLoading(false);
       return;
     }
@@ -193,9 +214,11 @@ export default function Register() {
           </div>
           <div>
             <label htmlFor="password" className="label">{t('common.password')}</label>
-            <PasswordInput id="password" icon={Lock} minLength={8} required autoComplete="new-password"
-              value={formData.password} onChange={set('password')} />
-            <p className="mt-1.5 text-xs text-slate-500">{t('auth.passwordHint')}</p>
+            <PasswordInput id="password" icon={Lock} minLength={8} required autoComplete="new-password" describedBy="password-hint"
+              invalid={pwTouched && !!passwordProblem(formData.password, { email: formData.email, name: formData.full_name })}
+              value={formData.password} onChange={set('password')} onBlur={() => formData.password && setPwTouched(true)} />
+            <StrengthMeter id="password-hint" value={formData.password} touched={pwTouched}
+              context={{ email: formData.email, name: formData.full_name }} />
           </div>
           <div>
             <label htmlFor="country" className="label">{t('common.country')} <span className="font-normal text-slate-400">({t('common.optional')})</span></label>

@@ -1,5 +1,6 @@
-import React from 'react';
-import { AlertTriangle, UserCheck, Activity, Sparkles, Server, Settings } from 'lucide-react';
+import React, { useState } from 'react';
+import { AlertTriangle, UserCheck, Activity, Sparkles, Server, Settings, CreditCard } from 'lucide-react';
+import { setBillingMode } from '../../api/admin';
 import { Stat, Panel, Empty, useFormat } from './ui';
 
 export function QualityTab({ data, onOpenTab }) {
@@ -50,7 +51,7 @@ export function QualityTab({ data, onOpenTab }) {
   );
 }
 
-export function SystemTab({ data }) {
+export function SystemTab({ data, onChanged }) {
   const { t, dateTime } = useFormat();
   const s = data.settings || {};
   return (
@@ -68,10 +69,7 @@ export function SystemTab({ data }) {
       </Panel>
       <Panel title={<span className="flex items-center gap-2"><Settings size={18} className="text-slate-400" />{t('admin.settings')}</span>}>
         <ul className="space-y-3 text-sm">
-          <li className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-slate-600">{t('admin.billingMode')}</span>
-            <span className={s.billing_dev_mode ? 'badge-amber' : 'badge-green'}>{s.billing_dev_mode ? t('admin.billingDemo') : t('admin.billingLive')}</span>
-          </li>
+          <li><PaymentMode settings={s} onChanged={onChanged} /></li>
           <li className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-slate-600">{t('admin.payhereMode')}</span>
             <span className={s.payhere_sandbox ? 'badge-amber' : 'badge-green'}>{s.payhere_sandbox ? t('admin.sandbox') : t('admin.live')}</span>
@@ -79,6 +77,42 @@ export function SystemTab({ data }) {
         </ul>
         <p className="mt-4 text-xs text-slate-500">{t('admin.settingsHint')}</p>
       </Panel>
+    </div>
+  );
+}
+
+const MODES = [['off', 'badge-gray'], ['demo', 'badge-amber'], ['live', 'badge-green']];
+
+/** Payments: off (pilot), demonstration (viva) or live. Changes at once, for every user, without a restart. */
+function PaymentMode({ settings, onChanged }) {
+  const { t } = useFormat();
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const mode = settings.billing_mode;
+  const choose = async (m) => {
+    if (m === mode) return;
+    if (m === 'live' && !window.confirm(t('pay.adm.confirmLive'))) return;
+    setBusy(m); setError('');
+    try { await setBillingMode(m); onChanged?.(); } catch (e) { setError(e.response?.data?.error || t('pay.adm.failed')); } finally { setBusy(''); }
+  };
+  return (
+    <div className="rounded-xl border border-slate-200 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <span className="flex items-center gap-2 font-semibold text-slate-800"><CreditCard size={16} className="text-slate-400" />{t('pay.adm.title')}</span>
+        <div className="inline-flex flex-wrap rounded-lg border border-slate-300 bg-white p-0.5" role="radiogroup" aria-label={t('pay.adm.title')}>
+          {MODES.map(([m]) => (
+            <button key={m} type="button" role="radio" aria-checked={mode === m} disabled={!!busy} onClick={() => choose(m)}
+              className={`rounded-md px-3 py-1.5 text-sm font-semibold transition-colors ${mode === m ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 hover:text-slate-900'}`}>
+              {t(`pay.adm.${m}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="mt-3 text-sm text-slate-600">{t(`pay.adm.${mode}Text`)}</p>
+      <p className="mt-2 text-xs text-slate-500">
+        <span className={MODES.find(([m]) => m === mode)?.[1] || 'badge-gray'}>{t(`pay.gw.${settings.billing_gateway}`)}</span>
+      </p>
+      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </div>
   );
 }

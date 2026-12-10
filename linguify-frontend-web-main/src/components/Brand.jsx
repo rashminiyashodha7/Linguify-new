@@ -24,11 +24,13 @@ export function LogoMark({ className = 'h-9 w-9' }) {
   );
 }
 
-export function Logo({ to = '/', light = false }) {
+/** `markOnlyOnPhone`: only the mark below 400 px wide, so a full top bar (menu, language, theme, notifications,
+ *  account) still fits on small phones without the name breaking over two lines. */
+export function Logo({ to = '/', light = false, markOnlyOnPhone = false }) {
   return (
-    <Link to={to} className="flex items-center gap-2.5 shrink-0" aria-label="Linguify home">
+    <Link to={to} className="flex items-center gap-2.5 shrink-0 whitespace-nowrap" aria-label="Linguify home">
       <LogoMark />
-      <span className={`text-xl font-bold tracking-tight ${light ? 'text-white' : 'text-slate-900'}`}>
+      <span className={`text-xl font-bold tracking-tight ${markOnlyOnPhone ? 'hidden min-[400px]:inline' : ''} ${light ? 'text-white' : 'text-slate-900'}`}>
         Linguify
       </span>
     </Link>
@@ -66,12 +68,15 @@ export function LanguageSwitcher({ light = false, compact = false }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t('common.language')}
-        className={`flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
+        className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2 py-2 text-sm font-medium transition sm:gap-1.5 sm:px-3 ${
           light ? 'text-white/90 hover:bg-white/10' : 'text-slate-600 hover:bg-slate-100'}`}
       >
-        <Globe size={16} />
-        <span>{compact ? current.short : current.label}</span>
-        <ChevronDown size={14} />
+        <Globe size={16} className="shrink-0" />
+        {/* the short name on phones, so the button never breaks over two lines */}
+        {compact ? <span>{current.short}</span> : (
+          <><span className="sm:hidden">{current.short}</span><span className="hidden sm:inline">{current.label}</span></>
+        )}
+        <ChevronDown size={14} className="shrink-0" />
       </button>
       {open && (
         <ul role="listbox" className="absolute right-0 z-50 mt-2 w-40 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">

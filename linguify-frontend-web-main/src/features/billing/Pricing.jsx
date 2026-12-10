@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, GraduationCap, School, Briefcase, Loader2 } from 'lucide-react';
-import { fetchPlans, startCheckout, redirectToPayHere, completeDemoOrder } from '../../api/billing';
+import { Check, GraduationCap, School, Briefcase, Loader2, FlaskConical, PauseCircle } from 'lucide-react';
+import { fetchPlans, startCheckout, redirectToPayHere } from '../../api/billing';
 import PublicLayout from '../../components/PublicLayout';
 import Photo from '../../components/Photo';
 import { IMAGES } from '../../assets/images';
@@ -28,7 +28,7 @@ function defaultCurrency(user) {
 export default function Pricing() {
   const { t } = useI18n();
   const { user, token } = useAuth();
-  const [catalogue, setCatalogue] = useState({ plans: [], dev_mode: false });
+  const [catalogue, setCatalogue] = useState({ plans: [], mode: null });
   const [seats, setSeats] = useState(30);
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState('');
@@ -47,12 +47,11 @@ export default function Pricing() {
     setError('');
     try {
       const res = await startCheckout(plan.code, plan.code === 'institution' ? seats : 1, user?.email, currency);
-      if (res.data.dev_mode && !res.data.payhere.fields.merchant_id) {
-        // Demonstration mode: no merchant account is configured, so the order is completed without payment
-        await completeDemoOrder(res.data.order_id);
-        navigate(`/billing/return?order=${res.data.order_id}`);
+      if (res.data.checkout_url) {
+        // demonstration: Linguify's own checkout page, where no money moves
+        navigate(res.data.checkout_url);
       } else {
-        redirectToPayHere(res.data.payhere);
+        redirectToPayHere(res.data.payhere);   // PayHere's checkout (its sandbox in the demonstration)
       }
     } catch (err) {
       setError(err.response?.data?.error || t('pricing.failed'));
@@ -77,7 +76,14 @@ export default function Pricing() {
           <h1 className="mt-2 text-4xl sm:text-5xl font-bold">{t('pricing.title')}</h1>
           <p className="mt-4 text-lg text-brand-100 max-w-2xl mx-auto">{t('pricing.subtitle')}</p>
           {params.get('cancelled') && <p className="mt-4 inline-block rounded-lg bg-amber-400/20 px-3 py-1 text-amber-100">{t('pricing.cancelled')}</p>}
-          {catalogue.dev_mode && <p className="mt-3 inline-block badge-amber">{t('pricing.demo')}</p>}
+          {catalogue.mode === 'off' && (
+            <p className="mx-auto mt-5 flex max-w-xl items-start gap-2 rounded-xl bg-white/15 px-4 py-3 text-left text-sm text-white">
+              <PauseCircle size={18} className="mt-0.5 shrink-0" />{t('pay.offBanner')}</p>
+          )}
+          {catalogue.mode === 'demo' && (
+            <p className="mx-auto mt-5 flex max-w-xl items-start gap-2 rounded-xl bg-amber-400/25 px-4 py-3 text-left text-sm text-amber-50">
+              <FlaskConical size={18} className="mt-0.5 shrink-0" />{t(catalogue.gateway === 'payhere_sandbox' ? 'pay.demoBannerSandbox' : 'pay.demoBanner')}</p>
+          )}
           {error && <p className="mt-4 inline-block rounded-lg bg-red-500/20 px-3 py-1 text-red-100">{error}</p>}
         </div>
       </section>
@@ -116,10 +122,12 @@ export default function Pricing() {
                           <input type="number" min={plan.min_seats} value={seats} onChange={(e) => setSeats(e.target.value)} className="input !w-24 !py-1.5" />
                         </label>
                       )}
-                      {plan.price > 0 ? (
-                        <button disabled={busy === plan.code || wrongAudience} onClick={() => buy(plan)}
+                      {plan.price > 0 && catalogue.mode === 'off' ? (
+                        <button disabled className="btn-secondary mt-6 w-full">{t('pay.freeInPilot')}</button>
+                      ) : plan.price > 0 ? (
+                        <button disabled={busy === plan.code || wrongAudience || !catalogue.mode} onClick={() => buy(plan)}
                           className={`${popular ? 'btn-primary' : 'btn-secondary'} mt-6 w-full`}>
-                          {busy === plan.code ? <><Loader2 size={16} className="animate-spin" />{t('pricing.opening')}</> : t('pricing.choose')}
+                          {busy === plan.code ? <><Loader2 size={16} className="animate-spin" />{t('pricing.opening')}</> : t(catalogue.mode === 'demo' ? 'pay.chooseDemo' : 'pricing.choose')}
                         </button>
                       ) : (
                         <Link to={token ? '/dashboard' : '/register'} className="btn-secondary mt-6 w-full">{t('pricing.startFree')}</Link>

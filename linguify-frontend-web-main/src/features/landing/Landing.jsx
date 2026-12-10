@@ -9,6 +9,8 @@ import { Waveform } from '../../components/Illustrations';
 import Photo from '../../components/Photo';
 import { IMAGES } from '../../assets/images';
 import { useI18n } from '../../i18n';
+import { useAuth } from '../../context/AuthContext';
+import { roleKind, homeFor } from '../../utils/roles';
 
 // A sample result card, so visitors see what they will get
 function ResultPreview() {
@@ -69,15 +71,23 @@ function FaqItem({ q, a }) {
 
 export default function Landing() {
   const { t } = useI18n();
+  const { user, token } = useAuth();
+  // Signed in: a learner goes straight to the speaking test; teachers, recruiters and admins are never offered
+  // the test (it is for learners only) and go to their own dashboard instead. Visitors are sent to sign-up.
+  const signedIn = Boolean(token && user);
+  const isLearner = signedIn && roleKind(user.role) === 'learner';
+  const cta = !signedIn ? { to: '/register', label: t('landing.ctaPrimary') }
+    : isLearner ? { to: '/speaking-room', label: t('dash.start') }
+    : { to: homeFor(user.role), label: t('nav.goToApp') };
 
   const features = [
     [Sparkles, 'landing.f1'], [BarChart3, 'landing.f2'], [UserCheck, 'landing.f3'],
     [Map, 'landing.f4'], [Languages, 'landing.f5'], [ShieldCheck, 'landing.f6'],
   ];
   const audiences = [
-    [GraduationCap, 'landing.aLearners', '/register', 'from-brand-500 to-accent-500', IMAGES.audienceLearners],
-    [School, 'landing.aTeachers', '/register', 'from-emerald-500 to-teal-500', IMAGES.audienceTeachers],
-    [Briefcase, 'landing.aRecruiters', '/register', 'from-amber-500 to-orange-500', IMAGES.audienceRecruiters],
+    [GraduationCap, 'landing.aLearners', signedIn ? homeFor(user.role) : '/register', 'from-brand-500 to-accent-500', IMAGES.audienceLearners],
+    [School, 'landing.aTeachers', signedIn ? homeFor(user.role) : '/register', 'from-emerald-500 to-teal-500', IMAGES.audienceTeachers],
+    [Briefcase, 'landing.aRecruiters', signedIn ? homeFor(user.role) : '/register', 'from-amber-500 to-orange-500', IMAGES.audienceRecruiters],
   ];
 
   return (
@@ -97,8 +107,8 @@ export default function Landing() {
             </h1>
             <p className="mt-6 text-lg text-slate-600 leading-relaxed max-w-xl">{t('landing.heroText')}</p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
-              <Link to="/register" className="btn-primary btn-lg">{t('landing.ctaPrimary')}<ArrowRight size={18} /></Link>
-              <a href="#teams" className="btn-secondary btn-lg">{t('landing.ctaSecondary')}</a>
+              <Link to={cta.to} className="btn-primary btn-lg">{cta.label}<ArrowRight size={18} /></Link>
+              {!signedIn && <a href="#teams" className="btn-secondary btn-lg">{t('landing.ctaSecondary')}</a>}
             </div>
             <ul className="mt-8 grid sm:grid-cols-3 gap-3 text-sm text-slate-600">
               {[[Award, 'landing.trust1'], [Lock, 'landing.trust2'], [Smartphone, 'landing.trust3']].map(([Icon, k]) => (
@@ -267,8 +277,8 @@ export default function Landing() {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center opacity-25" aria-hidden="true"><Waveform bars={48} className="h-20" /></div>
           <h2 className="relative text-3xl sm:text-4xl font-extrabold">{t('landing.ctaTitle')}</h2>
           <p className="relative mt-3 text-brand-100">{t('landing.ctaText')}</p>
-          <Link to="/register" className="relative mt-8 inline-flex btn btn-lg bg-white text-brand-700 shadow-lg hover:bg-brand-50">
-            {t('landing.ctaPrimary')}<ArrowRight size={18} />
+          <Link to={cta.to} className="relative mt-8 inline-flex btn btn-lg bg-white text-brand-700 shadow-lg hover:bg-brand-50">
+            {cta.label}<ArrowRight size={18} />
           </Link>
         </div>
       </section>
